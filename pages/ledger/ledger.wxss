@@ -1,0 +1,111 @@
+/* 点检记录（0.4.7.9 新增；2026-12-22 按模拟 v16 落地单点出图）：
+   沿用 0.4.0 外壳——深蓝主色 #104090、白卡片、圆角 18-20rpx。
+   本页只查证不派工；横向三框、引导卡与行内缩略图为本轮新增。 */
+
+.ro { margin-left:auto; flex:0 0 auto; font-size:20rpx; color:#8b93a3;
+  background:#f2f4f7; border:1rpx solid #e6eaf1; border-radius:8rpx; padding:4rpx 12rpx; }
+
+.chips { display:flex; gap:12rpx; margin-bottom:14rpx; }
+.chip { box-sizing:border-box; font-size:23rpx; padding:10rpx 24rpx; border-radius:999rpx;
+  background:#fff; color:#6b7486; border:1rpx solid #e6eaf1; }
+.chip.on { background:#104090; color:#fff; border-color:#104090; font-weight:600; }
+
+/* 横向三框：类别 → 人员 → 点位 */
+.ddbox { display:flex; gap:12rpx; margin-bottom:14rpx; }
+.ddrow { flex:1; min-width:0; height:68rpx; box-sizing:border-box; padding:0 14rpx;
+  display:flex; align-items:center; gap:6rpx;
+  border:2rpx solid #9bb6dc; border-radius:12rpx; background:#eef4fd; }
+.ddrow.on { border-color:#104090; border-width:3rpx; background:#fff; }
+.ddrow.locked { background:#f4f6f9; border-color:#dfe5ee; }
+.ddval { flex:1; min-width:0; font-size:23rpx; color:#1c2331; font-weight:600;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ddrow.locked .ddval { color:#a3adbd; font-weight:400; }
+.ddval.ph { color:#5b6b82; font-weight:400; }
+.ddarrow { width:0; height:0; flex:0 0 auto;
+  border-left:8rpx solid transparent; border-right:8rpx solid transparent;
+  border-top:12rpx solid #104090; }
+.ddrow.locked .ddarrow { border-top-color:#c7ceda; }
+
+/* 引导卡（未选点位时不铺开明细） */
+.guide { background:#fff; border-radius:20rpx; padding:44rpx 32rpx; text-align:center;
+  margin-bottom:16rpx; box-shadow:0 2rpx 8rpx rgba(16,64,144,.05); }
+.guide .gi { width:88rpx; height:88rpx; margin:0 auto 20rpx; border-radius:50%;
+  background:#eef4fd; color:#104090; font-size:40rpx;
+  display:flex; align-items:center; justify-content:center; }
+.guide .gt { font-size:26rpx; font-weight:700; color:#17324f; }
+.guide .gd { font-size:21rpx; color:#8b93a3; line-height:1.7; margin-top:12rpx; }
+.guide .gstep { display:flex; justify-content:center; gap:12rpx; margin-top:24rpx; }
+.guide .gstep text { font-size:20rpx; padding:8rpx 16rpx; border-radius:12rpx;
+  background:#f5f8fd; border:1rpx solid #dbe6f7; color:#104090; }
+
+/* 明细卡标题与分页 */
+.lg-sec { display:flex; align-items:center; justify-content:space-between; gap:12rpx;
+  font-size:27rpx; font-weight:700; color:#17324f; margin-bottom:14rpx; }
+.sec-r { font-size:20rpx; font-weight:400; color:#8b93a3; }
+.morebtn { text-align:center; font-size:23rpx; color:#104090; padding:20rpx 0 4rpx; }
+.emptybox { text-align:center; font-size:22rpx; color:#9aa2b1; padding:32rpx 0; }
+
+/* 下拉选项 */
+.optrow { display:flex; align-items:center; gap:16rpx; padding:18rpx 4rpx;
+  border-bottom:1rpx solid #f2f4f7; }
+.optrow:last-child { border-bottom:0; }
+.optrow.on { background:#f5f8fd; border-radius:12rpx; padding-left:16rpx; padding-right:16rpx; }
+.optrow .tx { flex:1; min-width:0; }
+.optrow .pn { font-size:25rpx; font-weight:600; color:#1c2331; }
+.optrow.off .pn { color:#b3bccb; font-weight:400; }
+.optrow .rt { color:#104090; font-size:21rpx; flex:0 0 auto; }
+.optrow.off .rt { color:#b3bccb; }
+
+.lg-row { padding:18rpx 0; border-bottom:1rpx solid #f2f4f7; }
+.lg-row:last-child { border-bottom:0; }
+.lg-top { display:flex; align-items:baseline; justify-content:space-between; gap:12rpx; }
+.lg-pt { flex:1; min-width:0; font-size:27rpx; font-weight:600; color:#1c2331;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lg-st { flex:0 0 auto; font-size:20rpx; padding:4rpx 12rpx; border-radius:8rpx; }
+.lg-st.ok { background:#e6f5ee; color:#0d8a5f; }
+.lg-st.hz { background:#fdf2e2; color:#c97a12; }
+.lg-meta { font-size:21rpx; color:#8b93a3; margin-top:8rpx; line-height:1.6; word-break:break-word; }
+.lg-code { font-size:20rpx; color:#41506a; margin-top:4rpx;
+  font-family:Consolas,Menlo,monospace; word-break:break-all; }
+
+/* 行内状态与现场照片同屏 */
+.lg-body { display:flex; align-items:flex-start; gap:16rpx; margin-top:12rpx; }
+.lg-thumb { flex:0 0 192rpx; width:192rpx; height:120rpx; border-radius:12rpx;
+  overflow:hidden; border:1rpx solid #dbe6f7; background:#eef3fb; }
+.lg-thumb-img { width:100%; height:100%; display:block; }
+.thbox { width:100%; height:100%; box-sizing:border-box; padding:8rpx;
+  display:flex; align-items:center; justify-content:center;
+  text-align:center; font-size:19rpx; line-height:1.45; }
+.thnone { background:#f4f6f9; color:#9aa2b1; }
+.therr { background:#fff8e8; color:#a66a0c; }
+.lg-side { flex:1; min-width:0; display:flex; flex-direction:column;
+  align-items:flex-start; gap:10rpx; padding-top:4rpx; }
+.pmark { font-size:19rpx; border-radius:10rpx; padding:4rpx 14rpx;
+  border:1rpx solid #dbe6f7; background:#f5f8fd; color:#104090; }
+.pmark.none { background:#f2f4f7; border-color:#e6eaf1; color:#9aa2b1; }
+.pmark.err { background:#fff8e8; border-color:#f0dcb8; color:#a66a0c; }
+.lg-hint { font-size:20rpx; color:#8b93a3; line-height:1.6; }
+
+.det-h { padding:4rpx 0 12rpx; border-bottom:1rpx solid #eef1f6; }
+.det-n { font-size:30rpx; font-weight:700; color:#17324f; }
+.det-c { font-size:21rpx; color:#8b93a3; margin-top:6rpx; font-family:Consolas,Menlo,monospace; }
+.det-sec { font-size:24rpx; font-weight:600; color:#41506a; margin:22rpx 0 10rpx; }
+.det-items { background:#fafbfd; border-radius:12rpx; padding:0 16rpx; }
+.det-item { display:flex; align-items:flex-start; gap:12rpx; padding:14rpx 0;
+  border-bottom:1rpx solid #eef1f6; font-size:23rpx; }
+.det-item:last-child { border-bottom:0; }
+.det-item .n { flex:1; min-width:0; color:#1c2331; line-height:1.6; }
+.det-item .v { flex:0 0 auto; font-size:21rpx; color:#0d8a5f; }
+.det-item .v.off { color:#c97a12; }
+.det-photo-box { display:flex; align-items:center; gap:16rpx; }
+.det-photo { width:180rpx; height:140rpx; border-radius:12rpx; background:#eef3fb; flex:0 0 180rpx; }
+.det-photo-tip { font-size:21rpx; color:#8b93a3; line-height:1.7; }
+.hzbox { background:#fdf7ea; border:1rpx solid #f0dcb8; border-radius:12rpx;
+  padding:16rpx; margin-bottom:12rpx; }
+.hzbox .hh { display:flex; align-items:center; justify-content:space-between; gap:12rpx;
+  font-size:23rpx; font-weight:600; color:#1c2331; }
+.hzbox .hd2 { font-size:21rpx; color:#6b7486; margin-top:8rpx; line-height:1.7; word-break:break-word; }
+.robar { margin:18rpx 0 8rpx; font-size:21rpx; color:#6b7486; line-height:1.7;
+  background:#f2f4f7; border-radius:10rpx; padding:14rpx 16rpx; }
+.det-acts { display:flex; gap:12rpx; margin:18rpx 0 8rpx; }
+.det-acts .mini { flex:1; padding:16rpx 8rpx; font-size:23rpx; }

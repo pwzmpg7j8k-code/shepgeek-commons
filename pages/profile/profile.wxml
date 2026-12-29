@@ -1,0 +1,23 @@
+<view class="page">
+  <!-- 屏显代码规则（2026-11-30 定稿）：以下元素代码保留、屏面不显示；恢复时把节点移出注释即可。
+       ① 顶部标题行——导航栏已有「我的」，计数卡已有「今日已检」：
+  <view class="hd"><text class="t">我的</text><text class="s">今日已检 {{todayDone}} 处</text></view>
+       ② 账号行——屏面不显示账号信息（恢复前确认页面 data 仍提供 user / roleText）：
+  <view class="userpick">当前账号：{{user}}（{{roleText}}）</view>
+  -->
+  <view class="worker-head"><view><view class="worker-greet">现场巡查</view><view class="worker-sub">{{user}} · {{roleText}}</view></view><view class="worker-ready">现场执行</view></view>
+  <view wx:if="{{mod.scan}}" class="worker-scan-card"><view class="worker-card-title"><text>扫码开始检查</text><text class="worker-today">今日已检查 {{todayDone}} 项</text></view><view class="worker-scan-hint">到达现场后扫描点位二维码，系统按点位加载对应检查内容。</view><view class="worker-scan-btn" bindtap="goScan">▦　扫码识别点位</view><view class="worker-foot">仅支持现场相机扫码；扫码取消或失败不会创建检查记录。</view><view wx:if="{{scanHint}}" class="worker-scan-error">{{scanHint}}</view><view class="worker-stats"><view><text class="worker-num">{{todayDone}}</text><text class="worker-lbl">今日已检查</text></view><view><text class="worker-num">{{pendingCount}}</text><text class="worker-lbl">待完成点位</text></view><view><text class="worker-num">{{myHazards.length}}</text><text class="worker-lbl">本人隐患</text></view></view></view>
+  <view wx:if="{{areas.length}}" class="worker-section">我的任务 <text>本人负责区域</text></view>
+  <view wx:for="{{areas}}" wx:key="key" class="acard"><view class="top"><text class="nm">{{item.key}}</text><text class="go">{{item.pct}}%</text></view><view class="track"><view class="bar {{item.barCls}}" style="width:{{item.pct}}%"></view></view><view class="nums">{{item.nums}}</view></view>
+  <view wx:if="{{mod.inspect}}" class="worker-section">最近检查记录 <text>个人记录</text></view><view wx:if="{{mod.inspect && !myChecks.length}}" class="empty">暂无本人检查记录，扫码后开始现场检查</view><view wx:for="{{myChecks}}" wx:key="c" class="task worker-check"><view class="ic">✓</view><view class="tx"><text class="t1">{{item.n}}</text><text class="t2">{{item.c}} · {{item.t}}</text></view><text class="worker-submitted">已提交</text></view>
+  <view wx:if="{{myHazards.length}}" class="worker-section">隐患跟进 <text>上报与处理闭环</text></view><view wx:for="{{myHazards}}" wx:key="id" class="hz worker-hazard"><view class="top"><view class="t">{{item.id}} · {{item.point}}</view><view class="fchip {{item.cls}}">{{item.status}}</view></view><view class="d">{{item.level}} · {{item.desc}}</view></view>
+</view>
+
+<view wx:if="{{navItems.length}}" class="tabbar">
+  <view wx:for="{{navItems}}" wx:key="key" class="tab {{item.on ? 'on' : ''}}" bindtap="goNav" data-url="{{item.url}}">
+    <view class="ico i-{{item.ico}}"></view>
+    <text>{{item.text}}</text>
+  </view>
+</view>
+
+<view wx:if="{{toastText}}" class="toast">{{toastText}}</view>

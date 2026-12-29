@@ -1,0 +1,115 @@
+<!-- 屏显代码规则（2026-11-30 撤屏保留）：页面根节点原带 style="padding-top:{{statusH + 12}}px"，
+     为真机沉浸式状态栏预留的高度；页面使用默认导航栏时内容已在其下方，该留白在屏上表现为一大段空白，
+     按用户口径不再显示。如后续改沉浸式自定义导航栏，把 padding-top 恢复到 .page 根节点即可（statusH 由 index.js onShow 实算）。 -->
+<view class="page hm-page">
+  <!-- 屏显代码规则 · 待改屏清单（2026-11-30 评审建议，确认后实施；本轮屏面不动）：
+       S7 「待开放」五格（仓储装卸/重点设施/配电箱柜/宿舍餐饮/特种设备）收进二级「分类管理」页，
+          首页只留已开放入口：消防器材 / 隐患验收 / 巡检日报 / 成员与点位。
+          「未分配 N」徽标点卡直达指派页已由现宫格卡 bindtap 满足，无需另改。
+       S8 底部导航「任务」与「首页」信息重叠：任务并入首页待办区，五键改四键（首页 / 指派 / 验收 / 闭环）。 -->
+  <!-- 屏显代码规则（2026-11-30 颜色语义与角标分级）：
+       1. 红色只用于 A 级风险与超期预警——红角标仅出现在「N 处超期未检」「N A级待复核」两种高风险信号；
+       2. 「未分配」「待处理」「待开放」都是管理欠账/常规事务，一律灰色角标；
+       3. 类别与功能图标一律品牌绿或中性色，红色不再用于图标底色。
+       4. 顶部横幅压缩为一行（slogan 并入标题小字），右侧固定放「今日待检」实算数字（store.todayStat）。 -->
+  <!-- 屏显代码规则（2026-11-30 撤屏/恢复记录）：顶部横幅原「安全生产 · 人人讲安全·个个会应急」标语块 16:25 整块撤过、
+       左侧「御」盾形徽标（.hm-shield）16:27 撤过，样式均留在 wxss 可恢复；
+       16:30 用户要求标语恢复且改版：文案定为「人人懂安全 / 个个会应急」两排上下错位排列、字体加大（.hm-slogan-block），
+       与右侧「今日待检」并排。恢复「御」徽标时把 <view class="hm-shield">御</view> 放回 .hm-logo 第一个子位即可。 -->
+  <!-- 身份条（0.4.2 新增，用户 12-04 裁定「让小程序真正认人」）：
+       显示当前微信对应的真人姓名与岗位。三种态：核验中 / 已核验 / 未登记（灰）/ 离线（黄）。
+       点条：未登记→去登记页；离线→重试核验；已核验→去登记页可重新登记。不改动其它版式。 -->
+  <view class="idbar {{idState === 'guest' ? 'is-guest' : ''}} {{idState === 'offline' ? 'is-offline' : ''}}" bindtap="goIdentity">
+    <view class="idbar-dot"></view>
+    <text class="idbar-name">{{idState === 'loading' ? '身份核验中…' : (idName || '身份未登记')}}</text>
+    <text class="idbar-role">{{idRole}}</text>
+    <text class="idbar-right" wx:if="{{idState === 'guest'}}">去登记 ›</text>
+    <text class="idbar-right" wx:elif="{{idState === 'offline'}}">离线 · 重试 ›</text>
+    <text class="idbar-right" wx:else>已核验</text>
+  </view>
+  <!-- 点检记录入口已并入下方「本月责任分配」合并卡（2026-12-22） -->
+  <!-- ② 企业概况（置顶，默认折叠；数据逐字对齐管理员 H5 原型） -->
+  <view class="info-card">
+    <view class="info-h" bindtap="toggleAbout">
+      <text>企业概况</text>
+      <text class="info-more">工商信息 {{aboutOpen ? '▲' : '▼'}}</text>
+    </view>
+    <view wx:if="{{aboutOpen}}" class="info-body">
+      <text class="info-b">{{corp.name}}</text>
+      <text>统一社会信用代码：{{corp.license}}</text>
+      <text>负责人：{{corp.leader}}（{{corp.leaderFrom}} 起）｜成立于 {{corp.founded}}</text>
+      <text>注册地址：{{corp.addr}}</text>
+      <text>经营范围：{{corp.scope}}</text>
+      <view class="info-sep"></view>
+      <text class="info-b">{{parkShort}}概况（新天大道131号）</text>
+      <text>占地 173 亩｜总建筑面积 5.4 万㎡｜5 座 1.1万㎡ 独立仓库＋多座钢结构露天货棚｜总投资近 1.5 亿元</text>
+      <text>紧邻京珠高速、汉蔡高速、武汉绕城高速，地铁 4 号线凤凰路站辐射，城区公交直达</text>
+    </view>
+  </view>
+
+  <!-- ① 消防安全重点一张图（同一底图＋同一图例＋点击放大）
+       0.4.7.27（2026-12-17 用户「主页展开」）：本块默认折叠，点标题展开。
+       原因：底图＋图例合计占掉大半屏，首页首屏应先给身份条、任务与入口；
+             一张图是"需要时再看"的参考资料，不是每次进来都要看的内容。 -->
+  <view wx:if="{{mod.fire || mod.equipment}}" class="map-card">
+    <view class="map-h fold" bindtap="toggleMap">
+      <text>消防安全重点一张图</text>
+      <text class="map-more">{{mapOpen ? '收起 ▼' : '展开 ▶'}}</text>
+    </view>
+    <view wx:if="{{mapOpen}}">
+      <view class="map-expand"><text>点图可放大查看</text><text class="map-more" bindtap="openMap">点击放大 ↗</text></view>
+      <image wx:if="{{!mapErr}}" class="map-img" src="{{mapUrl}}" mode="widthFix" bindtap="openMap" binderror="onMapErr"></image>
+      <view wx:else class="map-err" bindtap="onMapErr">图未加载出来（可能断网），点此重试</view>
+      <view class="map-tip">提示：点选任一库区 A/B/C/D 分区查看分区管控信息；图中字母为建筑物/危险区域标识，点击字母查看区域信息</view>
+      <view class="legend">
+        <view class="li"><view class="sw" style="background:#fff;border:1px solid #d9303e;color:#d9303e;font-weight:700;font-size:17rpx;text-align:center;line-height:19rpx">A</view><text>A/B/C/D 库内分区按键（点击查租户）</text></view>
+        <view class="li"><view class="sw rnd" style="background:#fff;border:1px solid #5b5b5b;color:#4a4a4a;font-weight:700;font-size:17rpx;text-align:center;line-height:19rpx">1</view><text>库区编号（圆圈内数字）</text></view>
+        <view class="li"><view class="sw" style="background:#f2a348"></view><text>库区（每区 2800M²）</text></view>
+        <view class="li"><view class="sw" style="background:#bfeef5;border:1px solid #33b5c8"></view><text>附属建筑（Ⅳ级）</text></view>
+        <view class="li"><view class="sw rnd" style="background:#d9303e"></view><text>消防点位</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{manager && moduleConfigError}}" class="hm-blk"><view class="hm-h"><text>业务模块配置暂不可用</text><text class="hm-em">联网后重试</text></view></view>
+  <view wx:if="{{!manager || manager}}" class="hm-blk">
+    <view class="hm-h"><text>{{manager ? '安全管理' : '安全业务'}}</text><text class="hm-em">{{grid9.length}} 项</text></view>
+    <view class="hm-grid">
+      <view wx:for="{{grid9}}" wx:key="key" class="hm-gi {{item.open && !item.dis && item.configured ? '' : 'off'}}" bindtap="go" data-key="{{item.key}}" data-url="{{item.url}}" data-open="{{item.open}}" data-tpl="{{item.tpl}}" data-text="{{item.text}}" data-module="{{item.moduleId}}"><text wx:if="{{item.badge}}" class="hm-bdg {{item.bred ? '' : 'gray'}}">{{item.badge}}</text><view class="hm-ib" style="background:{{item.color}}"><text class="hm-ch">{{item.ch}}</text><text wx:if="{{item.cyc}}" class="hm-cyc">{{item.cyc}}</text></view><text class="hm-lb">{{item.text}}</text><text wx:if="{{manager && item.moduleId}}" class="hm-cyc">{{item.businessCount}} 项业务 ›</text></view>
+    </view><view wx:if="{{manager && activeAdminModuleId}}" class="admin-module"><view wx:for="{{adminModules}}" wx:for-item="modItem" wx:key="id" wx:if="{{activeAdminModuleId === modItem.id}}"><view class="admin-module-h"><text>{{modItem.id}} {{modItem.name}}</text></view><view class="business-items"><view wx:for="{{modItem.items}}" wx:for-item="biz" wx:key="id" class="business-item"><text bindtap="goModuleItem" data-module="{{modItem.id}}" data-item="{{biz.id}}">{{biz.name}}</text></view></view></view></view><view wx:if="{{manager}}" class="module-foot">仓储装卸、相关方、配电、宿舍餐饮归入 B02；特种设备检查归入 B03 设备管理；点位台账作为独立基础入口保留。</view>
+  </view>
+
+  <!-- 合并卡（2026-12-22）：上半为责任分配进度（store.unassigned 口径，不可点），
+       下半为「点检记录」入口（routes.ledger = inspect），整卡不绑点击，仅入口区域可点 -->
+  <view wx:if="{{mod.inspect}}" class="hm-bar hm-combined">
+    <view class="hm-combined-top">
+      <text class="hm-bar-b">{{barTitle}}</text>
+      <text class="hm-bar-s">已分配 {{assigned}}/{{total}} · 本月截止 {{deadline}}</text>
+    </view>
+    <view class="hm-entry" bindtap="goLedgerEntry">
+      <view>
+        <text class="hm-entry-t">点检记录</text>
+        <text class="hm-entry-s">逐条明细 · 谁、几点、核对几项、照片在不在</text>
+      </view>
+      <text class="hm-entry-go">›</text>
+    </view>
+  </view>
+
+  <!-- 版本号（0.4.5）：手机端直接可见，不必再靠猜判断跑的是哪一版 -->
+  <view class="verfoot">版本 {{version}} · 基线 {{baseVersion}}</view>
+</view>
+
+<!-- 消防一张图点击放大弹层 -->
+<view wx:if="{{mapZoom}}" class="mask" bindtap="closeMap">
+  <text class="mask-close" catchtap="closeMap">×</text>
+  <image class="mask-img" src="{{mapUrl}}" mode="widthFix" catchtap="noop"></image>
+</view>
+
+<view wx:if="{{navItems.length}}" class="tabbar">
+  <view wx:for="{{navItems}}" wx:key="key" class="tab {{item.on ? 'on' : ''}}" bindtap="goNav" data-url="{{item.url}}">
+    <view class="ico i-{{item.ico}}"></view>
+    <text>{{item.text}}</text>
+  </view>
+</view>
+
+<view wx:if="{{toastText}}" class="toast">{{toastText}}</view>

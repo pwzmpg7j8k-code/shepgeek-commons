@@ -1,0 +1,21 @@
+/* 隐患通知页专用样式（2026-12-23，不回填 app.wxss） */
+.hn-head { background:#fff; border-radius:16rpx; padding:16rpx 20rpx; margin-bottom:16rpx; }
+.hn-tabs { display:flex; gap:10rpx; }
+.hn-tab { font-size:24rpx; color:#41506a; background:#f4f6f9; border:1rpx solid #e6eaf1;
+  border-radius:8rpx; padding:8rpx 20rpx; }
+.hn-tab.on { background:#104090; color:#fff; border-color:#104090; }
+.hn-tip { font-size:22rpx; color:#6b7486; line-height:1.6; margin-top:12rpx; }
+.hn-sec { font-size:23rpx; color:#6b7486; margin:10rpx 0 8rpx; }
+.hn-pk, .hn-in { font-size:26rpx; color:#1f2b3d; background:#fff; border:1rpx solid #e6eaf1;
+  border-radius:8rpx; padding:14rpx 16rpx; box-sizing:border-box; width:100%; }
+.hn-ta { font-size:26rpx; color:#1f2b3d; background:#fff; border:1rpx solid #e6eaf1;
+  border-radius:8rpx; padding:14rpx 16rpx; min-height:140rpx; width:100%; box-sizing:border-box; }
+.hn-note { font-size:22rpx; color:#2f7de1; margin-top:8rpx; }
+.hn-row { display:flex; gap:16rpx; }
+.hn-col { flex:1; min-width:0; }
+.hn-rec .hn-rtop { display:flex; align-items:center; gap:10rpx; margin-bottom:10rpx; }
+.hn-no { font-size:28rpx; font-weight:600; color:#1f2b3d; }
+.hn-tag { font-size:21rpx; border-radius:6rpx; padding:4rpx 12rpx; }
+.hn-tag.wait { background:#fff3e6; color:#c97a12; }
+.hn-tag.signed { background:#eaf7ee; color:#1f7a44; }
+.hn-line { font-size:24rpx; color:#41506a; line-height:1.7; }

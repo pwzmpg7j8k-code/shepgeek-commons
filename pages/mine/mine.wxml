@@ -1,0 +1,56 @@
+<view class="page mine-page">
+  <view class="subbar">
+    <view class="sback" bindtap="back">‹ 返回</view>
+    <view class="stitle">我的记录 · {{user}}</view>
+  </view>
+
+  <view wx:if="{{mod.scan}}" class="stats4">
+    <view wx:if="{{mod.inspect}}" class="stat"><view class="sn">{{sum.checks}}</view><view class="sl">点检</view></view>
+    <view wx:if="{{mod.hazard}}" class="stat"><view class="sn">{{sum.report}}</view><view class="sl">上报</view></view>
+    <view wx:if="{{mod.hazard}}" class="stat"><view class="sn">{{sum.verify}}</view><view class="sl">验收</view></view>
+    <view wx:if="{{mod.scan}}" class="stat"><view class="sn">{{sum.assign}}</view><view class="sl">指派</view></view>
+  </view>
+
+  <block wx:if="{{empty}}">
+    <view class="empty">还没有本人操作记录。\n去首页指派任务、或等网格员提交后到这里回看足迹。</view>
+  </block>
+  <block wx:else>
+    <view class="card">
+      <view class="sec">操作足迹</view>
+      <view class="log">
+        <view wx:for="{{feed}}" wx:key="index" class="li">
+          <view class="fdot" style="background:{{item.color}}"></view>
+          <view class="ftxt">
+            <text class="ftime">{{item.day}} {{item.time}}</text>
+            <text class="fbody">{{item.text}}</text>
+          </view>
+          <view class="ftag" style="color:{{item.color}};border-color:{{item.color}}">{{item.type}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{docs.length}}">
+      <view class="sec">经手隐患单</view>
+      <view wx:for="{{docs}}" wx:key="id" class="hz">
+        <view class="top">
+          <view class="t">{{item.id}} · {{item.point}}</view>
+          <view class="fchip {{item.cls}}">{{item.status}}</view>
+        </view>
+        <view class="d">{{item.level}} 级 · {{item.desc}}</view>
+        <view class="mrole">{{item.roleText}}</view>
+      </view>
+    </view>
+  </block>
+</view>
+
+<!-- 版本号（0.4.5）：页脚一行小字，现场直接核对跑的是哪一版 -->
+<view class="verfoot">版本 {{version}} · 基线 {{baseVersion}}</view>
+
+<view class="tabbar">
+  <view wx:for="{{navItems}}" wx:key="key" class="tab {{item.on ? 'on' : ''}}" bindtap="goNav" data-url="{{item.url}}">
+    <view class="ico i-{{item.ico}}"></view>
+    <text>{{item.text}}</text>
+  </view>
+</view>
+
+<view wx:if="{{toastText}}" class="toast">{{toastText}}</view>

@@ -1,0 +1,84 @@
+<!-- 危险作业页：备案单列表 → 新增备案（4+2）/ 详情（底部 P4 组织安全告知） -->
+<view class="hz-wrap">
+
+  <!-- 列表 -->
+  <block wx:if="{{view === 'list'}}">
+    <view class="hz-tip">高风险作业先备案再开工：备案单 4+2 字段 30 秒填完，票证编号是照片与纸票对应的唯一抓手。</view>
+    <view class="hz-card" wx:for="{{filings}}" wx:key="filingNo" data-no="{{item.filingNo}}" bindtap="openDetail">
+      <view class="hz-card-top">
+        <text class="hz-no">{{item.filingNo}}</text>
+        <text class="hz-badge">{{item.catName}}{{item.level ? ' · ' + item.level : ''}}</text>
+      </view>
+      <view class="hz-line">{{item.unit}}</view>
+      <view class="hz-line">{{item.place}} · {{item.startAt}} 至 {{item.endAt}}</view>
+      <view class="hz-line hz-sub">作业人员 {{item.crew.length}} 人 · 已出告知书 {{item.noticeCount}} 份 · {{statusName[item.status] || item.status}}</view>
+    </view>
+    <view class="hz-empty" wx:if="{{!filings.length}}">还没有备案单，点下方「新增备案单」开始。</view>
+    <button class="hz-btn-main" bindtap="openNew">＋ 新增备案单</button>
+  </block>
+
+  <!-- 新增备案（4+2 + 人员名单） -->
+  <block wx:if="{{view === 'new'}}">
+    <view class="hz-form">
+      <view class="hz-frow">
+        <text class="hz-flabel">作业类别</text>
+        <picker range="{{catNames}}" value="{{catIndex}}" bindchange="pickCat">
+          <view class="hz-fpicker">{{catIndex >= 0 ? catNames[catIndex] : '八选一（必填）'}}</view>
+        </picker>
+      </view>
+      <view class="hz-frow" wx:if="{{needLevel}}">
+        <text class="hz-flabel">作业级别</text>
+        <picker range="{{levels}}" value="{{levelIndex}}" bindchange="pickLevel">
+          <view class="hz-fpicker">{{levelIndex >= 0 ? levels[levelIndex] : '动火/高处/吊装必选'}}</view>
+        </picker>
+      </view>
+      <view class="hz-frow"><text class="hz-flabel">作业单位</text><input class="hz-finput" placeholder="从相关方名录选择" value="{{form.unit}}" data-k="unit" bindinput="formInput" /></view>
+      <view class="hz-frow"><text class="hz-flabel">票证编号</text><input class="hz-finput" placeholder="纸票编号，如 DH-2026-0038" value="{{form.ticket}}" data-k="ticket" bindinput="formInput" /></view>
+      <view class="hz-frow"><text class="hz-flabel">作业地点</text><input class="hz-finput" placeholder="选择或扫码带出" value="{{form.place}}" data-k="place" bindinput="formInput" /></view>
+      <view class="hz-frow"><text class="hz-flabel">开始时间</text><input class="hz-finput" placeholder="2026-11-30 08:00" value="{{form.startAt}}" data-k="startAt" bindinput="formInput" /></view>
+      <view class="hz-frow"><text class="hz-flabel">结束时间</text><input class="hz-finput" placeholder="2026-11-30 12:00" value="{{form.endAt}}" data-k="endAt" bindinput="formInput" /></view>
+      <view class="hz-frow"><text class="hz-flabel">作业负责人</text><input class="hz-finput" placeholder="双签用" value="{{form.leader}}" data-k="leader" bindinput="formInput" /></view>
+
+      <view class="hz-crew-title">作业人员名单（签字表按名单自动生成行）</view>
+      <view class="hz-crew-row" wx:for="{{crewSlots}}" wx:key="index" wx:for-item="c" wx:for-index="i">
+        <input class="hz-cin hz-cin-name" placeholder="姓名" value="{{c.name}}" data-i="{{i}}" data-k="name" bindinput="crewInput" />
+        <input class="hz-cin" placeholder="工种" value="{{c.job}}" data-i="{{i}}" data-k="job" bindinput="crewInput" />
+        <input class="hz-cin" placeholder="证件后四位" value="{{c.certTail}}" data-i="{{i}}" data-k="certTail" bindinput="crewInput" />
+      </view>
+
+      <view class="hz-submit-row">
+        <button class="hz-btn-back" bindtap="back">返回</button>
+        <button class="hz-btn-main hz-btn-flex" bindtap="submitNew">提交备案</button>
+      </view>
+      <view class="hz-note">系统自动写入：备案人、备案时间（服务端）、定位坐标、设备标识。未取得备案号不得开工（制度约束）。</view>
+    </view>
+  </block>
+
+  <!-- 详情（P4 挂底部） -->
+  <block wx:if="{{view === 'detail'}}">
+    <view class="hz-card">
+      <view class="hz-card-top">
+        <text class="hz-no">{{filing.filingNo}}</text>
+        <text class="hz-badge">{{catName}}{{filing.level ? ' · ' + filing.level : ''}}</text>
+      </view>
+      <view class="hz-line">作业单位：{{filing.unit}}</view>
+      <view class="hz-line">作业地点：{{filing.place}}</view>
+      <view class="hz-line">作业时间：{{filing.startAt}} 至 {{filing.endAt}}</view>
+      <view class="hz-line">备案人：{{filing.filedBy}} · {{filing.filedAt}}</view>
+    </view>
+    <view class="hz-crew-title">作业人员（{{filing.crew.length}} 人）</view>
+    <view class="hz-crew-line" wx:for="{{filing.crew}}" wx:key="name">
+      {{index + 1}}. {{item.name}} · {{item.job}} · 证件后四位 {{item.certTail}}
+    </view>
+
+    <view class="hz-crew-title">告知书记录（{{notices.length}}）</view>
+    <view class="hz-notice-line" wx:for="{{notices}}" wx:key="noticeNo">
+      {{item.noticeNo}} · {{item.status}} · 讲解 {{item.dur}}<text wx:if="{{item.fast}}" class="hz-fast">讲解过快</text>
+    </view>
+    <view class="hz-empty" wx:if="{{!notices.length}}">本备案单还没有告知签署记录。</view>
+
+    <button class="hz-btn-main" bindtap="goNotice">组织安全告知</button>
+    <button class="hz-btn-back hz-btn-block" bindtap="back">返回列表</button>
+  </block>
+
+</view>

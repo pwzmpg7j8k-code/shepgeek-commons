@@ -1,0 +1,94 @@
+/* 安全交底单页样式（2026-12-02）：0.4.0 视觉——深蓝 #104090 主色、白卡片、品牌绿点缀；
+   条款 27rpx 仿宋、行距 1.52；签署行高 ≥84rpx。机制与 notice 页同源。 */
+page { background: #f3f4f6; }
+.bf-wrap { padding-bottom: 40rpx; }
+
+.bf-tip { padding: 22rpx 24rpx 10rpx; font-size: 26rpx; color: #6b7280; }
+
+/* 培训月检入口卡 */
+.bf-monthly { display: flex; align-items: center; justify-content: space-between; background: #104090; color: #fff; margin: 12rpx 24rpx; padding: 24rpx 28rpx; border-radius: 16rpx; }
+.bf-monthly-name { font-size: 30rpx; font-weight: bold; }
+.bf-monthly-sub { margin-top: 6rpx; font-size: 22rpx; color: #cfe0ff; }
+.bf-monthly-go { font-size: 26rpx; color: #7ef0b6; white-space: nowrap; }
+
+/* 六类交底宫格 */
+.bf-cats { display: flex; flex-wrap: wrap; padding: 10rpx; }
+.bf-cat { width: 33.33%; box-sizing: border-box; padding: 10rpx; text-align: center; }
+.bf-cat-prefix { font-size: 30rpx; font-weight: bold; color: #104090; background: #e8effc; border-radius: 12rpx; padding: 26rpx 0; }
+.bf-cat-name { margin-top: 10rpx; font-size: 24rpx; color: #111827; }
+.bf-cat-n { margin-top: 4rpx; font-size: 20rpx; color: #9ca3af; }
+
+/* 管理员汇总 */
+.bf-rec-h { padding: 22rpx 24rpx 10rpx; font-size: 28rpx; font-weight: bold; color: #111827; }
+.bf-rec { background: #ffffff; margin: 0 24rpx; border-radius: 12rpx; }
+.bf-rec-row { display: flex; align-items: center; padding: 18rpx 20rpx; border-bottom: 1rpx solid #eef1f5; }
+.bf-rec-row:last-child { border-bottom: none; }
+.bf-rec-no { font-size: 24rpx; font-weight: bold; color: #104090; width: 320rpx; }
+.bf-rec-meta { flex: 1; font-size: 22rpx; color: #6b7280; }
+.bf-rec-st { font-size: 22rpx; color: #9ca3af; }
+.bf-rec-st.ok { color: #15803d; font-weight: bold; }
+.bf-rec-st.void { color: #b91c1c; }
+.bf-rec-empty { margin: 0 24rpx; padding: 24rpx; font-size: 24rpx; color: #9ca3af; background: #fff; border-radius: 12rpx; }
+.bf-export { margin: 20rpx 24rpx; background: #104090; color: #fff; font-size: 28rpx; border-radius: 40rpx; }
+
+/* 页头 */
+.bf-head { background: #ffffff; padding: 20rpx 24rpx; border-bottom: 1rpx solid #e5e7eb; }
+.bf-head-line { font-size: 24rpx; line-height: 1.62; color: #374151; }
+
+/* 条款区 */
+.bf-body { background: #ffffff; margin-top: 16rpx; padding: 16rpx 14rpx; }
+.bf-sec-h { font-size: 27rpx; font-weight: bold; font-family: 'SimHei', sans-serif; margin: 8rpx 0 10rpx; color: #111827; padding-left: 14rpx; }
+.bf-item { font-size: 27rpx; line-height: 1.52; font-family: 'FangSong', 'STFangsong', 'SimSun', serif; color: #1f2937; padding: 4rpx 14rpx; }
+.bf-item-no { font-weight: bold; }
+.bf-law { margin: 14rpx 14rpx 4rpx; background: #f9fafb; border-left: 6rpx solid #104090; padding: 12rpx 16rpx; border-radius: 8rpx; }
+.bf-law-c { font-size: 24rpx; font-weight: bold; color: #104090; }
+.bf-law-t { margin-top: 4rpx; font-size: 24rpx; line-height: 1.6; color: #4b5563; }
+
+/* 签署区 */
+.bf-sign { background: #ffffff; margin-top: 16rpx; padding: 20rpx 24rpx; }
+.bf-promise { font-size: 24rpx; line-height: 1.62; color: #374151; margin-bottom: 16rpx; }
+.bf-tr { display: flex; align-items: center; min-height: 84rpx; border: 1rpx solid #e5e7eb; border-bottom: none; }
+.bf-tr:last-of-type { border-bottom: 1rpx solid #e5e7eb; }
+.bf-tr-done { background: #f0fdf4; }
+.bf-td { display: flex; align-items: center; justify-content: center; padding: 8rpx 4rpx; font-size: 26rpx; color: #1f2937; border-right: 1rpx solid #e5e7eb; height: 100%; min-height: 84rpx; }
+.bf-td:last-child { border-right: none; }
+.bf-td-idx { width: 70rpx; }
+.bf-td-name { width: 170rpx; word-break: break-all; }
+.bf-td-job { flex: 1; }
+.bf-td-sign { width: 160rpx; }
+.bf-ok { color: #15803d; font-weight: bold; }
+.bf-go { color: #104090; font-weight: bold; }
+
+/* 添加签订人表单 */
+.bf-add { margin-top: 18rpx; border: 1rpx dashed #b9cfeb; border-radius: 12rpx; padding: 16rpx; }
+.bf-add-h { font-size: 24rpx; color: #104090; font-weight: bold; margin-bottom: 12rpx; }
+.bf-add-row { display: flex; gap: 12rpx; margin-bottom: 12rpx; }
+.bf-add-row:last-child { margin-bottom: 0; }
+.bf-ipt { flex: 1; background: #f4f6f9; border: 1rpx solid #dfe5ec; border-radius: 8rpx; padding: 12rpx 16rpx; font-size: 26rpx; }
+.bf-ipt-wide { flex: 1; }
+.bf-add-btn { width: 150rpx; background: #104090; color: #fff; font-size: 26rpx; border-radius: 8rpx; padding: 0; line-height: 72rpx; }
+
+.bf-submit-row { display: flex; gap: 16rpx; margin-top: 22rpx; }
+.bf-submit-row button { flex: 1; }
+.bf-btn-back { background: #e5e7eb; color: #374151; font-size: 28rpx; }
+.bf-btn-submit { background: #0a7a3d; color: #ffffff; font-size: 28rpx; }
+.bf-btn-off { background: #9ca3af !important; }
+.bf-btn-void { background: #fee2e2; color: #b91c1c; font-size: 28rpx; }
+.bf-btn-back2 { background: #104090; color: #ffffff; font-size: 28rpx; }
+
+/* 结果页 */
+.bf-done { background: #ffffff; margin: 24rpx; border-radius: 16rpx; padding: 36rpx 28rpx; }
+.bf-done-title { font-size: 34rpx; font-weight: bold; color: #15803d; margin-bottom: 20rpx; }
+.bf-done-no { font-size: 34rpx; font-weight: bold; color: #104090; letter-spacing: 1rpx; margin-bottom: 14rpx; }
+.bf-done-line { font-size: 27rpx; line-height: 1.62; color: #374151; margin: 10rpx 0; }
+
+/* 签名弹层 */
+.bf-pad-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(17, 24, 39, 0.55); z-index: 20; display: flex; align-items: flex-end; }
+.bf-pad { background: #ffffff; width: 100%; padding: 28rpx 28rpx 40rpx; border-radius: 24rpx 24rpx 0 0; }
+.bf-pad-who { font-size: 30rpx; font-weight: bold; color: #111827; margin-bottom: 18rpx; }
+.bf-pad-canvas { width: 100%; height: 420rpx; background: #f9fafb; border: 1rpx solid #d1d5db; border-radius: 12rpx; touch-action: none; }
+.bf-pad-actions { display: flex; gap: 14rpx; margin-top: 20rpx; }
+.bf-pad-actions button { flex: 1; font-size: 28rpx; }
+.bf-pad-btn { background: #e5e7eb; color: #374151; }
+.bf-pad-ok { background: #104090; color: #ffffff; }
+.bf-pad-note { margin-top: 14rpx; font-size: 24rpx; color: #9ca3af; text-align: center; }

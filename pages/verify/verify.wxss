@@ -1,0 +1,79 @@
+/* 本页无页面独有样式：结构类全部来自 app.wxss 公共组件。
+   新增本页专用样式请写在本文件，不要回填 app.wxss，避免跨页互相影响。 */
+
+/* ===== S1–S5 改屏（2026-11-30 确认实施） ===== */
+
+/* S5：退回静默态行 */
+.waitline { margin-top:10rpx; background:#fdf6ec; border:1px solid #f0d9b8; color:#8a5210;
+  border-radius:8rpx; padding:12rpx 16rpx; font-size:24rpx; }
+
+/* S2：退回原因 ↔ 整改说明 对照行 */
+.cmp { margin-top:10rpx; display:flex; flex-direction:column; gap:8rpx; }
+.cmp .cl { display:inline-block; font-size:22rpx; font-weight:600; margin-right:12rpx; }
+.cmp-b { background:#fdf6ec; border:1px solid #f0d9b8; color:#8a5210;
+  border-radius:8rpx; padding:10rpx 14rpx; font-size:24rpx; line-height:1.6; }
+.cmp-f { background:#eef9f2; border:1px solid #cfe9d8; color:#166534;
+  border-radius:8rpx; padding:10rpx 14rpx; font-size:24rpx; line-height:1.6; }
+
+/* S4：闭环卡 7 节点链路小图 + 复验留痕 */
+.fl7 { margin-top:12rpx; display:flex; align-items:flex-start; }
+.fnode { flex:1; text-align:center; font-size:20rpx; color:#5b6675; }
+.fnode text { display:block; margin-top:4rpx; }
+.fdot { width:22rpx; height:22rpx; border-radius:50%; margin:0 auto; background:#2ecb7a; }
+.fdot.warn { background:#e8833a; }
+.fln { flex:0 0 14rpx; height:3rpx; background:#c9d1dc; margin-top:10rpx; }
+.vleave { margin-top:8rpx; font-size:22rpx; color:#7a8594; }
+
+/* S1：页内表单（退回 / 重报） */
+.iform { margin-top:12rpx; padding-top:4rpx; }
+.chips { display:flex; flex-wrap:wrap; gap:10rpx; margin-bottom:12rpx; }
+.chip { font-size:23rpx; color:#2f5f9e; background:#eaf2fd; border:1px solid #c9dcf3;
+  border-radius:26rpx; padding:8rpx 20rpx; }
+.chip.on { background:#2f7de1; color:#fff; border-color:#2f7de1; }
+.ita { width:100%; min-height:110rpx; border:1px solid #dbe3ec; border-radius:10rpx;
+  background:#f8fafc; padding:14rpx 16rpx; font-size:25rpx; color:#1c2331; margin-bottom:12rpx; }
+
+/* 0.4.3：访客通道上报的「等级待核实」标记 */
+.pendsrc { display: inline-block; margin-top: 8rpx; font-size: 22rpx; color: #8a5a10;
+  background: #fdf4e5; border: 1rpx solid #f2dfc0; border-radius: 8rpx; padding: 4rpx 12rpx; }
+
+/* ===== 0.4.3-r12：A 级初审 / 园区负责人终审（本页专用，不回填 app.wxss） ===== */
+.hint.lead { background:#f2f7ff; border-color:#c9dcf3; color:#104090; }
+.tag.first { background:#e8eefb; color:#104090; }
+.btn.sm.final { background:#104090; color:#fff; }
+.fdot.blue { background:#104090; }
+.leave { margin-top:10rpx; background:#f2f7ff; border-left:6rpx solid #104090;
+  color:#41506a; border-radius:8rpx; padding:10rpx 14rpx; font-size:24rpx; line-height:1.6; }
+
+/* ===== B04 三格隐患照片（模拟 v19 落地，本页专用，不回填 app.wxss） ===== */
+.v-pics { margin-top:12rpx; display:flex; gap:12rpx; }
+.vp { flex:1; min-width:0; text-align:center; }
+.vp-th { height:104rpx; border-radius:10rpx; border:1rpx solid #e6eaf1; background:#eef3fb;
+  overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.vp-th.none { background:#f4f6f9; color:#8b93a3; font-size:20rpx; }
+.vp-img { width:100%; height:100%; display:block; }
+.vp-lb { font-size:20rpx; color:#6b7486; margin-top:6rpx; white-space:nowrap; }
+
+/* ===== 点检查看照片模式（2026-12-23，本页专用，不回填 app.wxss） ===== */
+.hz-filter { display:flex; align-items:center; gap:10rpx; background:#fff; border-radius:16rpx;
+  padding:16rpx 20rpx; margin-bottom:16rpx; }
+.hz-pd { font-size:23rpx; color:#41506a; background:#f4f6f9; border:1rpx solid #e6eaf1;
+  border-radius:8rpx; padding:6rpx 22rpx; }
+.hz-pd.on { background:#104090; color:#fff; border-color:#104090; }
+.hz-fc { margin-left:auto; font-size:22rpx; color:#8b93a3; }
+.hz-pk { font-size:23rpx; color:#104090; background:#eaf2fd; border:1rpx solid #c9dcf3;
+  border-radius:8rpx; padding:6rpx 20rpx; }
+.hz.is-open { border:1rpx solid #c9dcf3; }
+.hz .top { justify-content:flex-start; gap:10rpx; }
+.hz-more { margin-left:auto; font-size:22rpx; color:#2f7de1; font-weight:400; }
+.hz-head .d { margin-bottom:6rpx; }
+.hz-meta { margin-top:8rpx; }
+.hz-body { margin-top:14rpx; border-top:1rpx solid #eef1f6; padding-top:14rpx; }
+
+/* ===== 顶部标题行（2026-12-23，本页专用，不回填 app.wxss） ===== */
+.hz-titlebar { display:flex; align-items:center; gap:16rpx; background:#fff; border-radius:16rpx;
+  padding:16rpx 20rpx; margin-bottom:16rpx; }
+.hz-ntbtn { font-size:24rpx; color:#104090; background:#eaf2fd; border:1rpx solid #c9dcf3;
+  border-radius:8rpx; padding:8rpx 20rpx; }
+.hz-nttitle { font-size:30rpx; color:#1f2b3d; font-weight:600; }
+.hz-ntsub { margin-left:auto; font-size:22rpx; color:#8b93a3; }

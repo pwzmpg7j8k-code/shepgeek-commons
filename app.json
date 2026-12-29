@@ -1,0 +1,57 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/assign/assign",
+    "pages/tasks/tasks",
+    "pages/check/check",
+    "pages/message/message",
+    "pages/verify/verify",
+    "pages/flow/flow",
+    "pages/points/points",
+    "pages/mine/mine",
+    "pages/stats/stats",
+    "pages/ledger/ledger",
+    "pages/profile/profile",
+    "pages/hazop/hazop",
+    "pages/notice/notice",
+    "pages/briefing/briefing",
+    "pages/register/register",
+    "pages/report/report",
+    "pages/tpl/tpl",
+    "pages/catalog/catalog",
+    "pages/park/park",
+    "pages/hazard-notice/hazard-notice"
+  ],
+  "window": {
+    "navigationBarTitleText": "园区巡查",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f2f4f7",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true,
+  "permission": {
+    "scope.camera": {
+      "desc": "用于点检与隐患整改的现场拍照取证"
+    }
+  },
+  "subPackages": [
+    {
+      "root": "pkg/ai",
+      "independent": true,
+      "pages": []
+    }
+  ],
+  "agent": {
+    "skills": [
+      {
+        "name": "patrolSkill",
+        "description": "查询园区巡查台账：点检完成率、隐患闭环率、超期未检、A 级未销项清单、个人操作足迹",
+        "path": "pkg/ai/patrolSkill"
+      }
+    ]
+  }
+}

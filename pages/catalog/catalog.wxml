@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="hd"><text class="t">检查项目</text><text class="s">{{catName}}</text></view>
+
+  <view class="tip">点项目进入指派页</view>
+
+  <view class="list">
+    <view wx:for="{{items}}" wx:key="id" class="item" bindtap="goItem" data-entry="{{item.entryKey}}" data-name="{{item.name}}">
+      <text class="nm">{{item.name}}</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="foot">{{footText}}</view>
+</view>
+
+<view wx:if="{{toastText}}" class="toast">{{toastText}}</view>

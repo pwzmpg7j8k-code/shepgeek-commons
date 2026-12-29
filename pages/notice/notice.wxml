@@ -1,0 +1,126 @@
+<!-- 安全告知书签署页：P4 选类别 → P1 正文与签字 → P2 签名弹层 → P3 结果 -->
+<view class="nt-wrap">
+
+  <!-- P4：备案单页头 + 八类选择 -->
+  <block wx:if="{{state === 'pick'}}">
+    <view class="nt-head" wx:if="{{filing}}">
+      <view class="nt-head-line">备案单：{{filing.filingNo}}（{{filing.level}}）</view>
+      <view class="nt-head-line">作业单位：{{filing.unit}}</view>
+      <view class="nt-head-line">作业地点：{{filing.place}}</view>
+      <view class="nt-head-line">作业时间：{{filing.startAt}} 至 {{filing.endAt}}</view>
+    </view>
+    <view class="nt-pick-tip">选择作业类别，调出对应告知书正文，组织作业人员阅读并逐人签名。</view>
+    <view class="nt-cats">
+      <view class="nt-cat" wx:for="{{cats}}" wx:key="id" data-id="{{item.id}}" bindtap="pickCat">
+        <view class="nt-cat-prefix">{{item.prefix}}</view>
+        <view class="nt-cat-name">{{item.name}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- P1：正文与签字（三段式） -->
+  <block wx:if="{{state === 'doc'}}">
+    <view class="nt-head">
+      <view class="nt-head-line">告知书编号：{{rec.noticeNo || '提交后生成'}}　对应备案号：{{rec.filingNo}}</view>
+      <view class="nt-head-line">作业单位：{{filing.unit}}　作业地点：{{filing.place}}</view>
+      <view class="nt-head-line">作业时间：{{filing.startAt}} 至 {{filing.endAt}}</view>
+      <view class="nt-head-line">正文版本：v{{tpl.version}}（{{tpl.name}}）</view>
+    </view>
+
+    <scroll-view class="nt-body" scroll-y bindscrolltolower="onDocBottom" bindscroll="onDocScroll">
+      <view class="nt-sec" wx:for="{{sections}}" wx:for-item="sec" wx:key="h">
+        <view class="nt-sec-h">{{sec.h}}</view>
+        <view class="nt-item {{item.on ? 'nt-item-on' : ''}}" wx:for="{{sec.items}}" wx:for-item="item" wx:key="seq"
+              data-seq="{{item.seq}}" bindtap="tapItem">
+          <text class="nt-item-no">{{item.seq}}. </text>{{item.t}}
+        </view>
+      </view>
+      <view class="nt-body-end">—— 正文到此结束，往下是签字区 ——</view>
+    </scroll-view>
+    <view class="nt-clock">{{clock}}</view>
+    <view class="nt-lock-hint" wx:if="{{!unlocked}}">滑动阅读至正文末尾后解锁签字</view>
+
+    <view class="nt-sign">
+      <view class="nt-promise">本人已听取上述安全告知，理解本次作业的风险和必须遵守的要求，确认本人持证有效、身体状况符合作业条件，承诺在作业中严格遵守。如有违反，愿承担相应责任。</view>
+
+      <view class="nt-sign-table">
+        <view class="nt-tr nt-tr-th">
+          <view class="nt-td nt-td-idx">序</view>
+          <view class="nt-td nt-td-name">姓名</view>
+          <view class="nt-td nt-td-job">工种</view>
+          <view class="nt-td nt-td-cert">证件后四位</view>
+          <view class="nt-td nt-td-sign">本人签名</view>
+        </view>
+        <view class="nt-tr {{row.signed ? 'nt-tr-done' : ''}} {{row.present ? '' : 'nt-tr-absent'}}"
+              wx:for="{{rec.rows}}" wx:key="name"
+              data-name="{{row.name}}" data-job="{{row.job}}" bindtap="openPad">
+          <view class="nt-td nt-td-idx">{{index + 1}}</view>
+          <view class="nt-td nt-td-name">{{row.name}}</view>
+          <view class="nt-td nt-td-job">{{row.job}}</view>
+          <view class="nt-td nt-td-cert">{{row.certTail}}</view>
+          <view class="nt-td nt-td-sign">
+            <text wx:if="{{row.signed}}" class="nt-signed-ok">已签</text>
+            <text wx:elif="{{!row.present}}" class="nt-absent-tag">未到场</text>
+            <text wx:else class="nt-sign-go">签名</text>
+          </view>
+        </view>
+        <view class="nt-tr {{rec.informer.signed ? 'nt-tr-done' : ''}}" data-role="informer" bindtap="openPad">
+          <view class="nt-td nt-td-idx">告</view>
+          <view class="nt-td nt-td-name">{{rec.informer.name}}</view>
+          <view class="nt-td nt-td-job">告知人</view>
+          <view class="nt-td nt-td-cert">网格员</view>
+          <view class="nt-td nt-td-sign"><text wx:if="{{rec.informer.signed}}" class="nt-signed-ok">已签</text><text wx:else class="nt-sign-go">签名</text></view>
+        </view>
+        <view class="nt-tr {{rec.leader.signed ? 'nt-tr-done' : ''}}" data-role="leader" bindtap="openPad">
+          <view class="nt-td nt-td-idx">负</view>
+          <view class="nt-td nt-td-name">{{rec.leader.name}}</view>
+          <view class="nt-td nt-td-job">作业负责人</view>
+          <view class="nt-td nt-td-cert">双签</view>
+          <view class="nt-td nt-td-sign"><text wx:if="{{rec.leader.signed}}" class="nt-signed-ok">已签</text><text wx:else class="nt-sign-go">签名</text></view>
+        </view>
+      </view>
+
+      <view class="nt-fast-tip" wx:if="{{fastTip}}">{{fastTip}}</view>
+      <view class="nt-submit-row">
+        <button class="nt-btn-back" bindtap="back">返回</button>
+        <button class="nt-btn-submit {{unlocked && signedCount === rec.actual && rec.informer.signed && rec.leader.signed ? '' : 'nt-btn-off'}}" bindtap="submit">
+          提交签署（{{signedCount}}/{{rec.actual}}）
+        </button>
+      </view>
+    </view>
+  </block>
+
+  <!-- P3：提交结果 -->
+  <block wx:if="{{state === 'done'}}">
+    <view class="nt-done">
+      <view class="nt-done-title">✅ 告知书签署完成</view>
+      <view class="nt-done-line">告知书编号：{{rec.noticeNo}}</view>
+      <view class="nt-done-line">讲解时长：{{durationText}}<text wx:if="{{rec.fastFlag}}" class="nt-fast-flag">（讲解过快 · 已标记）</text></view>
+      <view class="nt-done-line">签署人数：{{signedText}}（未到场整行置灰）</view>
+      <view class="nt-done-qr">
+        <view class="nt-done-qr-token">{{rec.qrToken}}</view>
+        <view class="nt-done-qr-note">存证二维码内容：扫码可打开该记录校验页；本记录为现场告知签署记录，提交后不可修改。</view>
+      </view>
+      <view class="nt-submit-row">
+        <button class="nt-btn-void" bindtap="voidRec">作废重签</button>
+        <button class="nt-btn-back2" bindtap="back">再发一份</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- P2：全屏手写签名弹层（R7：只显示本人姓名与工种） -->
+  <view class="nt-pad-mask" wx:if="{{showPad}}">
+    <view class="nt-pad">
+      <view class="nt-pad-who">{{padWho}} · {{padJob}}</view>
+      <canvas canvas-id="signpad" class="nt-pad-canvas" disable-scroll="true"
+              bindtouchstart="padStart" bindtouchmove="padMove" touch-action="none"></canvas>
+      <view class="nt-pad-actions">
+        <button class="nt-pad-btn" bindtap="padClear">重写</button>
+        <button class="nt-pad-btn" bindtap="padCancel">取消</button>
+        <button class="nt-pad-btn nt-pad-ok {{padReady ? '' : 'nt-btn-off'}}" bindtap="padOk">确认签署</button>
+      </view>
+      <view class="nt-pad-note">只能现场书写，不能从相册选图；确认后本行锁定。</view>
+    </view>
+  </view>
+
+</view>

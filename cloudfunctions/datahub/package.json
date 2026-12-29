@@ -1,0 +1,10 @@
+{
+  "name": "datahub",
+  "version": "1.0.0",
+  "description": "数据交换中心：点位入云(pp_areas) + 扫码按云端点位查询，按云端身份parkIds隔离",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "xlsx": "0.18.5"
+  }
+}

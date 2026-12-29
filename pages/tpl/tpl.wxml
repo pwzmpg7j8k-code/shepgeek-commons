@@ -1,0 +1,45 @@
+<view class="page">
+  <!-- 类别切换：五类灰度模块，横向排列，超出可换行 -->
+  <view class="cats">
+    <view wx:for="{{cats}}" wx:key="key" class="cat {{item.key === cat ? 'on' : ''}}" bindtap="pickCat" data-k="{{item.key}}">
+      <text class="cat-t">{{item.name}}</text>
+      <text class="cat-n">{{item.cnt}}</text>
+    </view>
+  </view>
+
+  <!-- 来源说明：一行讲清「模板在、点位没有」，供现场核验 -->
+  <view class="srcline">
+    <text class="dot"></text>
+    <text class="src-t">检查项模板共 {{allTotal}} 项 · 本类 {{catTotal}} 项 · 点位台账未导入</text>
+  </view>
+
+  <!-- 每套模板一张卡：只读，无勾选框 -->
+  <view wx:for="{{subs}}" wx:key="key" class="tcard">
+    <view class="tcard-h">
+      <view class="tcard-hl">
+        <text class="tcard-t">{{item.name}}</text>
+        <text class="tcard-b">{{item.total}} 项</text>
+      </view>
+      <text class="ro">只读</text>
+    </view>
+    <view class="tcard-meta">A 级 {{item.aCnt}} · B 级 {{item.bCnt}} · {{item.gCnt}} 个检查组</view>
+
+    <view wx:for="{{item.groups}}" wx:key="g" wx:for-item="grp" class="grp">
+      <view class="grp-h">
+        <text class="grp-t">{{grp.g}}</text>
+        <text class="grp-n">{{grp.items.length}} 项</text>
+      </view>
+      <view wx:for="{{grp.items}}" wx:key="id" wx:for-item="it" class="item">
+        <text class="lv lv-{{it.lv}}">{{it.lv}}</text>
+        <text class="it-t">{{it.t}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="footro">只读预览，不可勾选、不可点检</view>
+  <view class="footro2">点位台账导入并出码后，首页入口将换成真正的点检入口</view>
+
+  <view class="verfoot">版本 {{version}} · 基线 {{baseVersion}}</view>
+</view>
+
+<view wx:if="{{toastText}}" class="toast">{{toastText}}</view>

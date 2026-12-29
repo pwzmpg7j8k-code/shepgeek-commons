@@ -1,0 +1,42 @@
+/* 身份登记页 · 0.4.0 标准外壳（深蓝 #104090 页头＋白卡片＋品牌绿按钮，无状态栏） */
+.page { min-height: 100vh; background: #f2f4f7; padding-bottom: 40rpx; }
+.hd { background: #104090; color: #fff; padding: 36rpx 32rpx 28rpx; }
+.hd-t { font-size: 36rpx; font-weight: 600; }
+.hd-s { font-size: 24rpx; opacity: .8; margin-top: 6rpx; }
+
+.card { background: #fff; border-radius: 20rpx; padding: 28rpx; margin: 24rpx 24rpx 0; box-shadow: 0 2rpx 6rpx rgba(0,0,0,.06); }
+.h3 { font-size: 30rpx; color: #104090; font-weight: 600; margin-bottom: 16rpx; }
+.p { font-size: 26rpx; color: #444; line-height: 1.8; margin: 4rpx 0; }
+
+.lbl { font-size: 26rpx; color: #333; margin-bottom: 12rpx; }
+.lbl.gap { margin-top: 24rpx; }
+.req { color: #b02020; font-size: 24rpx; }
+/* 2026-12-04 用户裁定「输入框太小、字看不清」：字号 30→36rpx（15→18px），
+   框高定 104rpx（52px），圆角 16→20rpx，占位符同步放大。只改本页，不动其它屏。 */
+.inp { width: 100%; box-sizing: border-box; height: 104rpx; line-height: 1.2;
+  border: 1rpx solid #c9d3e0; border-radius: 20rpx; padding: 0 28rpx;
+  font-size: 36rpx; letter-spacing: 1rpx; background: #fafbfc; color: #141b26; }
+
+.btn { width: 100%; box-sizing: border-box; border: 0; border-radius: 20rpx; background: #1a9e4b; color: #fff; font-size: 34rpx; font-weight: 600; height: 100rpx; line-height: 100rpx; padding: 0; margin-top: 28rpx; }
+.btn::after { border: 0; }
+.btn.ghost { background: #fff; color: #104090; border: 1rpx solid #104090; font-weight: 500; margin-top: 20rpx; }
+
+.tip { font-size: 24rpx; color: #8894a4; line-height: 1.7; margin-top: 20rpx; }
+
+.okbox { background: #e9f7ee; border: 1rpx solid #9fd8b4; border-radius: 20rpx; padding: 28rpx; margin: 24rpx 24rpx 0; }
+.ok { color: #1a7a2e; font-weight: 600; font-size: 30rpx; }
+.kv { font-size: 26rpx; color: #333; margin-top: 16rpx; line-height: 1.7; }
+.oid { font-family: Consolas, monospace; font-size: 24rpx; word-break: break-all; background: #fff; border: 1rpx dashed #b9c6d6; border-radius: 12rpx; padding: 16rpx; margin-top: 16rpx; color: #334; }
+.tm { font-size: 24rpx; color: #667; margin-top: 16rpx; }
+
+/* 0.4.3 扫码落地：点位条（浅蓝，压在深蓝页头之下） */
+.pointbar { background: #eef4ff; border: 1rpx solid #d3e0f7; border-radius: 16rpx;
+  margin: 24rpx 24rpx 0; padding: 20rpx 22rpx; }
+.pb-t { font-size: 22rpx; color: #1f6fd0; font-weight: 600; }
+.pb-n { font-size: 30rpx; color: #1c2331; font-weight: 600; margin-top: 8rpx; }
+.pb-s { font-size: 22rpx; color: #5b6b86; margin-top: 8rpx; line-height: 1.6; }
+
+/* 岔路分隔：「不登记，也能报这一处」 */
+.or { display: flex; align-items: center; gap: 16rpx; margin: 30rpx 0 4rpx; }
+.or::before, .or::after { content: ''; flex: 1; height: 1rpx; background: #e6eaf1; }
+.or text { font-size: 22rpx; color: #aab2c0; }

@@ -1,0 +1,10 @@
+{
+  "name": "template",
+  "version": "1.0.0",
+  "description": "模板云函数：读云存储 xlsx 母表，校验后写入 InspectionItem 与 NoticeTemplate",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "xlsx": "0.18.5"
+  }
+}

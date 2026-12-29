@@ -1,0 +1,38 @@
+<view class="page">
+  <block wx:if="{{readOnly}}">
+    <view class="hint">域管理员视角：仅查看各区域点检进度与责任人，不提供扫码与点检入口。</view>
+    <view wx:for="{{cards}}" wx:key="key" class="acard">
+      <view class="top"><text class="nm">{{item.key}}</text><text class="go">只读</text></view>
+      <view class="track"><view class="bar {{item.barCls}}" style="width:{{item.pct}}%"></view></view>
+      <view class="nums">{{item.nums}}</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view wx:if="{{mod.scan}}" class="card">
+      <view class="hd"><text class="t">{{mod.inspect ? '扫码点检' : '扫码上报隐患'}}</text><text wx:if="{{mod.inspect}}" class="s">今日已检 {{todayDone}} 处</text></view>
+      <view class="muted">对准现场二维码，查看该点位可用的业务。</view>
+      <view class="btn" bindtap="scanGo">扫码识别点位</view>
+      <view class="foot">只接受摄像头现场扫码，禁止补录：取消或失败不载入任何点位，也不提供手工输入编码。</view>
+    </view>
+
+    <view wx:if="{{scanHint}}" class="scanhint">{{scanHint}}</view>
+
+    <view wx:if="{{!mod.scan}}" class="empty">暂无可用扫码业务</view>
+    <view wx:if="{{mod.inspect}}" class="sec-t">最近的记录</view>
+    <view wx:if="{{mod.inspect && !recent.length}}" class="empty">今天还没有点检记录</view>
+    <view wx:for="{{recent}}" wx:key="c" class="task">
+      <view class="ic">✓</view>
+      <view class="tx"><text class="t1">{{item.n}}</text><text class="t2">{{item.c}} · {{item.t}}</text></view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{navItems.length}}" class="tabbar">
+  <view wx:for="{{navItems}}" wx:key="key" class="tab {{item.on ? 'on' : ''}}" bindtap="goNav" data-url="{{item.url}}">
+    <view class="ico i-{{item.ico}}"></view>
+    <text>{{item.text}}</text>
+  </view>
+</view>
+
+<view wx:if="{{toastText}}" class="toast">{{toastText}}</view>

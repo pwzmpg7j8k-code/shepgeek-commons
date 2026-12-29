@@ -1,0 +1,36 @@
+/* 危险作业页样式 */
+page { background: #f3f4f6; }
+.hz-wrap { padding: 24rpx 24rpx 60rpx; }
+
+.hz-tip { background: #e8effc; color: #1e40af; font-size: 24rpx; line-height: 1.6; padding: 16rpx 20rpx; border-radius: 12rpx; margin-bottom: 20rpx; }
+
+.hz-card { background: #ffffff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.04); }
+.hz-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
+.hz-no { font-size: 32rpx; font-weight: bold; color: #111827; }
+.hz-badge { font-size: 22rpx; color: #1d4ed8; background: #e8effc; border-radius: 8rpx; padding: 6rpx 14rpx; }
+.hz-line { font-size: 26rpx; line-height: 1.62; color: #374151; }
+.hz-sub { color: #6b7280; font-size: 24rpx; margin-top: 6rpx; }
+
+.hz-empty { text-align: center; color: #9ca3af; font-size: 26rpx; padding: 40rpx 0; }
+
+.hz-btn-main { background: #1d4ed8; color: #ffffff; font-size: 30rpx; margin-top: 10rpx; }
+.hz-btn-back { background: #e5e7eb; color: #374151; font-size: 28rpx; }
+.hz-btn-block { margin-top: 16rpx; }
+.hz-btn-flex { flex: 1; }
+.hz-submit-row { display: flex; gap: 16rpx; margin-top: 26rpx; }
+
+/* 表单 */
+.hz-form { background: #ffffff; border-radius: 16rpx; padding: 24rpx; }
+.hz-frow { display: flex; align-items: center; border-bottom: 1rpx solid #f3f4f6; padding: 18rpx 0; }
+.hz-flabel { width: 190rpx; font-size: 26rpx; color: #374151; }
+.hz-finput, .hz-fpicker { flex: 1; font-size: 26rpx; color: #111827; }
+.hz-fpicker { color: #1d4ed8; }
+.hz-crew-title { font-size: 26rpx; font-weight: bold; color: #111827; margin: 26rpx 0 12rpx; }
+.hz-crew-row { display: flex; gap: 12rpx; margin-bottom: 12rpx; }
+.hz-cin { flex: 1; background: #f9fafb; border: 1rpx solid #e5e7eb; border-radius: 8rpx; font-size: 26rpx; padding: 12rpx; }
+.hz-cin-name { flex: 1.2; }
+.hz-note { margin-top: 18rpx; font-size: 22rpx; color: #9ca3af; line-height: 1.6; }
+
+.hz-crew-line { background: #ffffff; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 26rpx; color: #374151; margin-bottom: 10rpx; line-height: 1.6; }
+.hz-notice-line { background: #ffffff; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 26rpx; color: #374151; margin-bottom: 10rpx; }
+.hz-fast { margin-left: 12rpx; font-size: 22rpx; color: #b45309; background: #fef3c7; border-radius: 6rpx; padding: 4rpx 10rpx; }
