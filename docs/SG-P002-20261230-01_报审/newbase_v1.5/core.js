@@ -34,11 +34,15 @@ function createContext(name) {
     name: name || 'newbase-v1.5-offline',
     parks: {},          // parkId -> { code, name, group, mode, layout }
     roles: {},          // openid -> { role, parkIds[], active }
+    bindings: {},       // openid -> { accountId, deviceIds[] }：服务端登记的账号/设备作用域
     data: {},           // parkId -> entity -> docs[]
-    changelog: {},      // parkId -> [{ seq, entity, op, id, hash, at }]
-    seq: {},            // parkId -> last seq
-    watermarks: {},     // parkId -> entity -> direction -> seq
-    deviceWatermarks: {}, // parkId -> entity -> direction -> account:device -> seq
+    changelog: {},      // parkId -> [{ seq, entitySeq, parkId, entity, op, id, hash, restoreEpoch, at }]
+    auditChangelog: {}, // parkId -> 仅审计留存的旧纪元日志，不作新纪元同步来源（N05）
+    seq: {},            // parkId -> 全局单调递增变更序号
+    entitySeq: {},      // parkId -> entity -> 实体内连续变更序号（连续确认协议）
+    watermarks: {},     // parkId -> entity -> direction -> entitySeq
+    deviceWatermarks: {}, // parkId -> entity -> direction -> account:device -> entitySeq
+    watermarkEpoch: {}, // parkId -> 水位所属恢复纪元；与 restoreEpoch 不一致即旧水位失效
     restoreEpoch: {},   // parkId -> 恢复纪元（用于识别恢复后旧水位失效）
     conflicts: {},      // parkId -> [conflict]
     confirmed: {},      // parkId -> entity:id -> confirmed doc
@@ -73,10 +77,32 @@ function createContext(name) {
     appendChange(parkId, entity, op, id, doc) {
       const s = (this.seq[parkId] || 0) + 1;
       this.seq[parkId] = s;
+      if (!this.entitySeq[parkId]) this.entitySeq[parkId] = {};
+      const es = (this.entitySeq[parkId][entity] || 0) + 1;
+      this.entitySeq[parkId][entity] = es;
       if (!this.changelog[parkId]) this.changelog[parkId] = [];
-      const entry = { seq: s, parkId, entity, op, id, hash: sha(doc || { id }), at: now() };
+      const entry = { seq: s, entitySeq: es, parkId, entity, op, id, hash: sha(doc || { id }),
+        restoreEpoch: this.restoreEpoch[parkId] || 0, at: now() };
       this.changelog[parkId].push(entry);
       return entry;
+    },
+    /** 统一写权/任期校验：API、定时任务、队列消费者与所有业务写入口共用 */
+    currentLease() { return { site: this.activeSite, epoch: this.epoch }; },
+    assertWriteLease(lease) {
+      const cur = this.currentLease();
+      if (!lease || lease.site !== cur.site || lease.epoch !== cur.epoch) {
+        return { ok: false, error: 'STALE_WRITE_LEASE', current: cur, got: lease || null };
+      }
+      return { ok: true, lease: cur };
+    },
+    /** 按园区/动作/载荷/操作号构造幂等键；N03 全局唯一操作 ID 语义跨 namespace/动作一致 */
+    idempotencyKey(namespace, parkId, action, payloadHash, opId) {
+      return namespace + ':' + parkId + '|' + action + '|' + payloadHash + '|' + opId;
+    },
+    findOpIdConflict(namespace, opId, expectedKey) {
+      const suffix = '|' + opId;
+      const hits = Object.keys(this.ops).filter(k => k.slice(-suffix.length) === suffix);
+      return hits.filter(k => k !== expectedKey);
     },
     log(entry) { this.logs.push(Object.assign({ at: now() }, entry)); return entry; },
   };

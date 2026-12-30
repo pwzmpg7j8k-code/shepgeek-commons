@@ -1,0 +1,137 @@
+{
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0,
+    "mode": "LOCAL_OFFLINE_SYNTHETIC_NOT_CLOUD_TEST",
+    "baseline": {
+      "version": "0.4.7.55",
+      "commit": "bb2deff",
+      "branch": "feature/new-base-v1.5-20261230"
+    },
+    "generatedAt": "2026-12-30"
+  },
+  "cases": [
+    {
+      "id": "N01",
+      "title": "同园区多实体交织变更序号：按实体连续确认，不误报缺口、不断流",
+      "status": "PASS",
+      "evidence": {
+        "globalSeqs": [
+          1,
+          3
+        ],
+        "entitySeqs": [
+          1,
+          2
+        ],
+        "watermark": 2,
+        "gap": false
+      },
+      "ms": 5.911
+    },
+    {
+      "id": "N02",
+      "title": "备份内容哈希/可信来源/目标园区：篡改阻断且全局零变化",
+      "status": "PASS",
+      "evidence": {
+        "contentTampered": "BACKUP_CONTENT_TAMPERED",
+        "hashTampered": "BACKUP_HASH_INVALID",
+        "untrusted": "UNTRUSTED_BACKUP_SOURCE",
+        "crossPark": "INVALID_BACKUP_BUNDLE",
+        "globalUnchanged": true,
+        "legitRestore": true
+      },
+      "ms": 19.631
+    },
+    {
+      "id": "N03",
+      "title": "调度幂等键绑定授权园区/动作/载荷，跨园同 opId 明确拒绝",
+      "status": "PASS",
+      "evidence": {
+        "repeat": true,
+        "crossPark": "IDEMPOTENCY_KEY_CONFLICT",
+        "crossAction": "IDEMPOTENCY_KEY_CONFLICT",
+        "crossPayload": "IDEMPOTENCY_KEY_CONFLICT",
+        "dataCrossPark": "IDEMPOTENCY_KEY_CONFLICT",
+        "lease": {
+          "site": "A",
+          "epoch": 1
+        }
+      },
+      "ms": 1.566
+    },
+    {
+      "id": "N04",
+      "title": "A 恢复健康但未显式回切：路由仍留在 B，不得隐式回 A",
+      "status": "PASS",
+      "evidence": {
+        "beforeFailback": "B:PRIMARY_RECOVERED_AWAIT_EXPLICIT_FAILBACK",
+        "afterFailback": "A@3"
+      },
+      "ms": 2.688
+    },
+    {
+      "id": "N05",
+      "title": "恢复纪元、账号设备水位与服务端水位统一失效并需重同步",
+      "status": "PASS",
+      "evidence": {
+        "restoreEpoch": 1,
+        "watermarkEpoch": 1,
+        "wmAfterRestore": 0,
+        "resyncWatermark": 2
+      },
+      "ms": 1.042
+    },
+    {
+      "id": "N06",
+      "title": "旧主 A/epoch1 经直接业务数据写入口拒写，非仅 submitLeased 检验",
+      "status": "PASS",
+      "evidence": {
+        "failoverEpoch": 2,
+        "denied": [
+          "importTransactional:STALE_WRITE_LEASE",
+          "submitRecord:STALE_WRITE_LEASE",
+          "adjudicate:STALE_WRITE_LEASE",
+          "push:STALE_WRITE_LEASE",
+          "restorePark:STALE_WRITE_LEASE",
+          "recordCheck:STALE_WRITE_LEASE",
+          "parseV3:STALE_WRITE_LEASE",
+          "directGuard:STALE_WRITE_LEASE"
+        ],
+        "noMutation": true,
+        "freshWrite": true
+      },
+      "ms": 1.744
+    },
+    {
+      "id": "N07",
+      "title": "空园区首批非法导入：全事务拒绝、不抛异常、无脏状态",
+      "status": "PASS",
+      "evidence": {
+        "rejected": "IMPORT_ROLLED_BACK",
+        "reason": "INVALID_DOC_OR_PARK",
+        "residue": false,
+        "firstValidEntitySeq": 1
+      },
+      "ms": 0.543
+    },
+    {
+      "id": "N08",
+      "title": "API/定时任务/队列消费者三组件齐全同任期，缺任一拒绝",
+      "status": "PASS",
+      "evidence": {
+        "empty": "COMPONENT_SET_INCOMPLETE",
+        "partial": "COMPONENT_SET_INCOMPLETE",
+        "duplicate": "COMPONENT_SET_INCOMPLETE",
+        "stale": "LEASE_INCONSISTENT",
+        "aligned": [
+          "api",
+          "timer",
+          "consumer"
+        ]
+      },
+      "ms": 0.652
+    }
+  ]
+}

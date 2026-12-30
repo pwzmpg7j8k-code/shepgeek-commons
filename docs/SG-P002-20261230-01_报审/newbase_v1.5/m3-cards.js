@@ -4,6 +4,7 @@
  */
 'use strict';
 const { V3_HEADER, clone, sha, assert, now } = require('./core.js');
+const { isNonEmptyString } = require('./contract.js');
 
 function validItems(items) {
   return Array.isArray(items) && items.length > 0 && items.every(x =>
@@ -43,10 +44,12 @@ function createCards(ctx, auth) {
     });
   }
 
-  /** 公共卡按 cardKey + version 只追加不覆盖；active 才允许发布 */
+  /** 公共卡按 cardKey + version 只追加不覆盖；active 必须严格为 true 才允许发布 */
   function publishCard(authCtx, cardKey, version, items, active) {
-    if (!active) return { ok: false, error: 'CARD_NOT_ACTIVATED' };
-    if (!cardKey || !version || !validItems(items)) return { ok: false, error: 'CARD_VERSION_INVALID' };
+    if (active !== true) return { ok: false, error: 'CARD_NOT_ACTIVATED' };
+    if (!isNonEmptyString(cardKey) || !isNonEmptyString(version) || !validItems(items)) {
+      return { ok: false, error: 'CARD_VERSION_INVALID' };
+    }
     return auth.guard(authCtx, 'publishCard', 'card_publish', pid => {
       if (!ctx.cards[cardKey]) ctx.cards[cardKey] = {};
       if (ctx.cards[cardKey][version]) return { ok: false, error: 'CARD_VERSION_IMMUTABLE', cardKey, version };
@@ -57,6 +60,9 @@ function createCards(ctx, auth) {
   }
 
   function subscribe(authCtx, cardKey, version) {
+    if (!isNonEmptyString(cardKey) || !isNonEmptyString(version)) {
+      return { ok: false, error: 'CARD_VERSION_INVALID' };
+    }
     return auth.guard(authCtx, 'cardSubscribe', 'park_write', pid => {
       if (!ctx.cards[cardKey] || !ctx.cards[cardKey][version]) return { ok: false, error: 'CARD_VERSION_INVALID' };
       if (!ctx.subs[pid]) ctx.subs[pid] = {};
@@ -80,6 +86,7 @@ function createCards(ctx, auth) {
 
   /** 检查记录固化当时卡版本与条款快照，后续升级/回退均不改写历史 */
   function recordCheck(authCtx, cardKey, note) {
+    if (!isNonEmptyString(cardKey)) return { ok: false, error: 'CARD_NOT_SUBSCRIBED', cardKey };
     return auth.guard(authCtx, 'recordCheck', 'park_write', pid => {
       const ver = ctx.subs[pid] && ctx.subs[pid][cardKey];
       if (!ver || !ctx.cards[cardKey] || !ctx.cards[cardKey][ver]) return { ok: false, error: 'CARD_NOT_SUBSCRIBED', cardKey };

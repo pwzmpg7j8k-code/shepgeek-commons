@@ -1,0 +1,181 @@
+{
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0,
+    "unitTests": {
+      "m1": 5,
+      "m2": 8,
+      "m3": 8,
+      "m4": 12,
+      "m5": 10,
+      "total": 43
+    },
+    "mode": "LOCAL_OFFLINE_SYNTHETIC_NOT_CLOUD_TEST",
+    "baseline": {
+      "version": "0.4.7.55",
+      "commit": "bb2deff",
+      "branch": "feature/new-base-v1.5-20261230"
+    },
+    "modules": [
+      "m1:身份与园区权限",
+      "m2:统一扫码入口与服务路由",
+      "m3:点检卡注册与版本管理",
+      "m4:数据存储同步与独立备份",
+      "m5:任务调度与主备容灾"
+    ],
+    "reuseMap": {
+      "utils/store.js": "版本号、本地缓存与园区上下文分键概念（新基座按 parkId/账号/设备重新分键）",
+      "utils/data-hub.js": "16 类别码与园区字典概念（新基座云端基础字典＋V3 五列）",
+      "utils/biz-data.js": "12 类业务与检查项映射概念（新基座公共卡按需组装）",
+      "utils/point-tool.js": "V3.0 五列导入契约、显示编号与内部标识解耦",
+      "utils/module-config.js → module-registry.js → module-policy.js": "积木式开关→能力注册→策略准入链路（新基座在本目录对齐，不绕过）",
+      "cloudfunctions/{roster,whoami,sync,datahub}/index.js": "身份链路、服务端限域、同步与数据接口设计参考；本轮独立分支不改动既有云函数"
+    },
+    "generatedAt": "2026-12-30"
+  },
+  "steps": [
+    {
+      "id": "F01",
+      "name": "新园区配置驱动开通与策略准入",
+      "status": "PASS",
+      "evidence": {
+        "parks": [
+          "P010",
+          "P011"
+        ],
+        "idempotent": true,
+        "flags": {
+          "v3Import": true,
+          "cardCompose": false,
+          "conflictAdjudication": true,
+          "independentBackup": true,
+          "dedicatedProvisionReserved": false,
+          "standbyFailover": true
+        }
+      },
+      "ms": 0.647
+    },
+    {
+      "id": "F02",
+      "name": "V3.0 五列导入与事务回滚契约",
+      "status": "PASS",
+      "evidence": {
+        "sevenColRejected": "HEADER_MISMATCH",
+        "point": "PT-P010-0001",
+        "displayCode": "01-A-402-01"
+      },
+      "ms": 0.725
+    },
+    {
+      "id": "F03",
+      "name": "统一扫码入口与签名路由解析",
+      "status": "PASS",
+      "evidence": {
+        "qr": {
+          "schema": "qr-v1.5",
+          "parkId": "P010",
+          "pointUid": "PT-P010-0001",
+          "envBound": false
+        },
+        "routeVersion": "RT-FC-01",
+        "sig": "ff6a16d3818b6fb1",
+        "site": "A"
+      },
+      "ms": 1.267
+    },
+    {
+      "id": "F04",
+      "name": "点检卡发布、按需组装与检查记录快照",
+      "status": "PASS",
+      "evidence": {
+        "versions": [
+          "1",
+          "2"
+        ],
+        "snapshots": [
+          "7a1a3e60c73084db",
+          "c3e370016f3c5f52"
+        ],
+        "stats": {
+          "parkId": "P010",
+          "checkCount": 2,
+          "versions": [
+            "1",
+            "2"
+          ]
+        }
+      },
+      "ms": 1.272
+    },
+    {
+      "id": "F05",
+      "name": "整改闭环：冲突登记→裁定前销项阻断→区域管理员裁定→销项",
+      "status": "PASS",
+      "evidence": {
+        "conflictId": "CF-P010-0001",
+        "blockedBefore": "UNRESOLVED_CONFLICT_BLOCKS_ACTION",
+        "adjudicatedBy": "AREA_P010",
+        "outcome": "accept_new",
+        "after": true
+      },
+      "ms": 2.814
+    },
+    {
+      "id": "F06",
+      "name": "权限拒绝与同步水位连续推进",
+      "status": "PASS",
+      "evidence": {
+        "workerImport": "CAPABILITY_DENIED",
+        "pullWatermark": 2,
+        "pushConfirmed": 1
+      },
+      "ms": 1.313
+    },
+    {
+      "id": "F07",
+      "name": "单园区备份、破坏与恢复（他园不变＋四项核对）",
+      "status": "PASS",
+      "evidence": {
+        "p011Unchanged": true,
+        "check": {
+          "qrMappings": 1,
+          "checkHistory": 2,
+          "cardRefsValid": true,
+          "watermarkInvalidated": true,
+          "restoreEpoch": 1,
+          "deviceWatermarksCleared": true,
+          "previousWatermarksDiscarded": {
+            "server": {
+              "pp_checks": {
+                "down": 2
+              },
+              "pp_logs": {
+                "up": 1
+              }
+            },
+            "device": {}
+          },
+          "resyncRequired": true
+        },
+        "restoredHash": "36e0f97eb70769a7"
+      },
+      "ms": 17.373
+    },
+    {
+      "id": "F08",
+      "name": "合成主备切换：唯一写权、任务交接、旧主拒写与回切",
+      "status": "PASS",
+      "evidence": {
+        "failoverEpoch": 2,
+        "handed": 1,
+        "standbySite": "B",
+        "oldWrite": "STALE_WRITE_LEASE",
+        "newWrite": true,
+        "failbackEpoch": 3,
+        "checkHistory": 3
+      },
+      "ms": 1.402
+    }
+  ]
+}

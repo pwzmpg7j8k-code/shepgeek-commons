@@ -6,6 +6,7 @@
 'use strict';
 const crypto = require('crypto');
 const { clone, assert, now } = require('./core.js');
+const { deny, requireObject, requireString, requireNonNegativeInt, requirePositiveInt, isNonEmptyString, isPlainObject } = require('./contract.js');
 
 function digest(payload, key) {
   return crypto.createHmac('sha256', key).update(JSON.stringify(payload)).digest('hex').slice(0, 16);
@@ -29,11 +30,28 @@ function createRouter(ctx, auth) {
   }
 
   function publishRouteTable(spec) {
-    if (!spec || !spec.version || !spec.primary || !spec.standby) return { ok: false, error: 'INVALID_ROUTE_SPEC' };
+    if (!isPlainObject(spec) || !isNonEmptyString(spec.version) ||
+        !isPlainObject(spec.primary) || !isNonEmptyString(spec.primary.endpoint) ||
+        !isPlainObject(spec.standby) || !isNonEmptyString(spec.standby.endpoint)) {
+      return { ok: false, error: 'INVALID_ROUTE_SPEC' };
+    }
+    if (spec.epoch !== undefined) {
+      const badEpoch = requireNonNegativeInt(spec, 'epoch', 'm2.publishRouteTable');
+      if (badEpoch) return badEpoch;
+    }
+    if (spec.ttlSec !== undefined) {
+      const badTtl = requirePositiveInt(spec, 'ttlSec', 'm2.publishRouteTable');
+      if (badTtl) return badTtl;
+    }
+    if (spec.issuedAt !== undefined) {
+      const badAt = requireNonNegativeInt(spec, 'issuedAt', 'm2.publishRouteTable');
+      if (badAt) return badAt;
+    }
     const body = {
-      version: spec.version, epoch: spec.epoch || ctx.epoch,
+      version: spec.version, epoch: spec.epoch !== undefined ? spec.epoch : ctx.epoch,
       primary: clone(spec.primary), standby: clone(spec.standby),
-      ttlSec: spec.ttlSec || 300, issuedAt: spec.issuedAt || Math.floor(now() / 1000),
+      ttlSec: spec.ttlSec !== undefined ? spec.ttlSec : 300,
+      issuedAt: spec.issuedAt !== undefined ? spec.issuedAt : Math.floor(now() / 1000),
     };
     const sig = digest(body, signingKey);
     const table = Object.assign({}, body, { sig });
@@ -42,8 +60,15 @@ function createRouter(ctx, auth) {
   }
 
   function verifyRouteTable(table) {
-    if (!table || !table.sig) return { ok: false, error: 'ROUTE_SIGNATURE_INVALID' };
+    if (!isPlainObject(table) || !isNonEmptyString(table.sig)) return { ok: false, error: 'ROUTE_SIGNATURE_INVALID' };
     const { sig, ...body } = table;
+    if (!isNonEmptyString(body.version) || requireNonNegativeInt(body, 'epoch', 'm2.verifyRouteTable') !== null ||
+        requirePositiveInt(body, 'ttlSec', 'm2.verifyRouteTable') !== null ||
+        requireNonNegativeInt(body, 'issuedAt', 'm2.verifyRouteTable') !== null ||
+        !isPlainObject(body.primary) || !isNonEmptyString(body.primary.endpoint) ||
+        !isPlainObject(body.standby) || !isNonEmptyString(body.standby.endpoint)) {
+      return { ok: false, error: 'ROUTE_SIGNATURE_INVALID' };
+    }
     if (digest(body, signingKey) !== sig) return { ok: false, error: 'ROUTE_SIGNATURE_INVALID' };
     return { ok: true, table: body };
   }
@@ -60,11 +85,34 @@ function createRouter(ctx, auth) {
     if (!qr.ok) return Object.assign({ offlineAllowed: false }, qr);
     if (qr.parkId !== ac.parkId) return { ok: false, error: 'QR_PARK_MISMATCH', offlineAllowed: false };
 
+    const badOpts = requireObject(o, 'm2.resolve');
+    if (badOpts) return Object.assign({ offlineAllowed: false }, badOpts);
+    if (o.intent !== 'read' && o.intent !== 'write') {
+      return Object.assign({ offlineAllowed: false }, deny('CONTRACT_FIELD_REQUIRED', 'm2.resolve', 'intent', { expected: 'read|write' }));
+    }
+    if (o.requestEpoch !== undefined) {
+      const badEpoch = requireNonNegativeInt(o, 'requestEpoch', 'm2.resolve');
+      if (badEpoch) return Object.assign({ offlineAllowed: false }, badEpoch);
+      if (o.requestEpoch !== ctx.epoch) {
+        return { ok: false, error: 'STALE_ROUTE_EPOCH', offlineAllowed: false, current: ctx.epoch, got: o.requestEpoch };
+      }
+    }
+    // 首次扫码只读获取可信路由可无请求任期；写入必须持有服务端当前有效写任期
+    if (o.intent === 'write') {
+      const wAuth = auth.authorize(authCtx.openid, authCtx.parkId, 'park_write');
+      if (!wAuth.ok) return Object.assign({ offlineAllowed: false }, wAuth);
+      if (!isPlainObject(o.writeLease)) {
+        return Object.assign({ offlineAllowed: false }, deny('WRITE_LEASE_REQUIRED', 'm2.resolve', 'writeLease'));
+      }
+      const lc = ctx.assertWriteLease(o.writeLease);
+      if (!lc.ok) return Object.assign({ offlineAllowed: false }, lc);
+    }
+
     const nowSec = o.nowSec !== undefined ? o.nowSec : Math.floor(now() / 1000);
     const candidate = o.cache || o.routeTable;
     const v = verifyRouteTable(candidate);
     if (!v.ok) {
-      if (o.trustedStandby && verifyRouteTable(o.trustedStandby).ok && o.standbyReachable !== false) {
+      if (o.trustedStandby && verifyRouteTable(o.trustedStandby).ok && o.standbyReachable === true) {
         const sb = verifyRouteTable(o.trustedStandby).table;
         const enter = sb.standby;
         if (o.requestEpoch !== undefined && o.requestEpoch < ctx.epoch) return { ok: false, error: 'STALE_ROUTE_EPOCH', offlineAllowed: false };
@@ -75,7 +123,7 @@ function createRouter(ctx, auth) {
     }
     const table = v.table;
     if (nowSec - table.issuedAt > table.ttlSec) {
-      if (o.standbyReachable !== false && verifyRouteTable(o.trustedStandby || table).ok) {
+      if (o.standbyReachable === true && verifyRouteTable(o.trustedStandby || table).ok) {
         const sb = verifyRouteTable(o.trustedStandby || table).table;
         return { ok: true, degraded: true, reason: 'CACHE_EXPIRED_FALLBACK', site: 'B', parkId: ac.parkId,
           pointUid: qr.pointUid, endpoint: sb.standby.endpoint, epoch: ctx.epoch, offlineAllowed: false };
@@ -85,7 +133,8 @@ function createRouter(ctx, auth) {
     if (o.requestEpoch !== undefined && o.requestEpoch < ctx.epoch) {
       return { ok: false, error: 'STALE_ROUTE_EPOCH', offlineAllowed: false };
     }
-    const primaryDown = o.primaryDown === true || (ctx.sites.A.health !== 'healthy');
+    // 唯一写权与路由均以 ctx.activeSite/epoch 为准：A 恢复健康但未显式回切时不得回到 A（N04）
+    const primaryDown = ctx.activeSite !== 'A' || o.primaryDown === true || (ctx.sites.A.health !== 'healthy');
     if (primaryDown) {
       if (o.standbyReachable === false || ctx.sites.B.health !== 'healthy') {
         if (o.routeControlPlaneDown === true) {
@@ -93,9 +142,12 @@ function createRouter(ctx, auth) {
         }
         return { ok: false, error: 'STANDBY_UNREACHABLE', offlineAllowed: false };
       }
-      return { ok: true, degraded: true, reason: 'PRIMARY_DOWN_FAILOVER', site: 'B', parkId: ac.parkId,
+      const reason = ctx.activeSite === 'B' && ctx.sites.A.health === 'healthy'
+        ? 'PRIMARY_RECOVERED_AWAIT_EXPLICIT_FAILBACK' : 'PRIMARY_DOWN_FAILOVER';
+      return { ok: true, degraded: true, reason, site: 'B', parkId: ac.parkId,
         pointUid: qr.pointUid, endpoint: table.standby.endpoint, epoch: ctx.epoch, offlineAllowed: false };
     }
+    assert(ctx.activeSite === 'A' && ctx.sites.A.health === 'healthy', 'IMPLICIT_FAILBACK_FORBIDDEN');
     return { ok: true, degraded: false, reason: 'PRIMARY', site: 'A', parkId: ac.parkId,
       pointUid: qr.pointUid, endpoint: table.primary.endpoint, epoch: ctx.epoch, offlineAllowed: false };
   }
