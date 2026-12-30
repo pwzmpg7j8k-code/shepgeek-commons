@@ -1,9 +1,0 @@
-{
-  "name": "dbinit",
-  "version": "1.0.0",
-  "description": "0.4.1 建库云函数：只创建 20 个空集合，不导数据、不建索引、不改权限",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

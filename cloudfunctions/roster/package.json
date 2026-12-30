@@ -1,9 +1,0 @@
-{
-  "name": "roster",
-  "version": "1.0.0",
-  "description": "人员名单管理：园区负责人/域管理员自助增删改 RoleMatrix 名册。积木式独立云函数，服务端校验操作者身份，不部署。",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

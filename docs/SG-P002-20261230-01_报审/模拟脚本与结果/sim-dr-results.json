@@ -1,0 +1,295 @@
+{
+  "ticket": "SG-P002-20261230-01",
+  "round": "DR_DUAL_BASE_ACTIVE_PASSIVE",
+  "mode": "LOCAL_OFFLINE_SIMULATION_NOT_CLOUD_TEST",
+  "generatedAt": "2026-12-30",
+  "scope": "仅补充 13:39 双服务基座主备容灾章节，不改变 13:03 产品架构",
+  "preservedRounds": {
+    "sim-results.json": "15/15 PASS",
+    "sim-resilience-results.json": "11 PASS / 0 FAIL / 4 UNTESTED / 2 NOT_ISOLATED / 1 ANALYSIS",
+    "sim-final-results.json": "6 PASS / 0 FAIL / 1 UNTESTED"
+  },
+  "summary": {
+    "total": 13,
+    "pass": 10,
+    "fail": 0,
+    "untested": 1,
+    "notIsolated": 1,
+    "analysis": 1
+  },
+  "cases": [
+    {
+      "id": "DR01",
+      "group": "独立运行资源",
+      "name": "拒绝同环境两份代码或同故障域冒充双基座",
+      "status": "PASS",
+      "expectation": "A/B 必须 envId 不同、故障域不同；相同 envId 或相同故障域须 fail-closed",
+      "evidenceGuide": "分别以 envId 相同、faultDomain 相同发起双基座校验，核对均被拒绝且无写权交接",
+      "improvement": "在 CloudBase 环境绑定层用 envId + 故障域元数据双校验，不靠代码目录区分",
+      "evidence": {
+        "sameEnv": {
+          "ok": false,
+          "error": "SAME_ENV_NOT_INDEPENDENT"
+        },
+        "sameFd": {
+          "ok": false,
+          "error": "SAME_FAULT_DOMAIN"
+        },
+        "good": {
+          "ok": true
+        },
+        "envA": "env-primary-01",
+        "envB": "env-standby-01",
+        "faultDomains": [
+          "FD-A",
+          "FD-B"
+        ]
+      },
+      "durationMs": 1.802
+    },
+    {
+      "id": "DR02",
+      "group": "健康检查与故障路由",
+      "name": "A 服务故障自动路由至 B，二维码映射与检查历史哈希不变",
+      "status": "PASS",
+      "expectation": "A 健康时全部走 A；A 服务不可用时 epoch 递增、唯一写权交 B，B 上 P002/P003 数据与 A 切换前一致",
+      "evidenceGuide": "在 A 执行一次检查后令 A.health=\"down\"，触发 failover，在 B 执行检查并比对二维码与历史哈希",
+      "improvement": "健康检查间隔与连续失败阈值须在隔离环境标定，避免抖动导致频繁切换",
+      "evidence": {
+        "failover": {
+          "ok": true,
+          "activeSite": "B",
+          "epoch": 2
+        },
+        "qrToken": "QR-b2af5e957ff6d077",
+        "cardHash": "f403777c1d89f57d",
+        "p2HistoryCount": 2,
+        "p3HistoryCount": 2,
+        "logs": 1
+      },
+      "durationMs": 15.597
+    },
+    {
+      "id": "DR03",
+      "group": "园区身份权限验证",
+      "name": "B 接管后仍执行身份归属与园区限域，跨园与无权限 fail-closed",
+      "status": "PASS",
+      "expectation": "未登记/空 parkIds/指定非授权园区/未经验证园区在 B 上全部拒绝",
+      "evidenceGuide": "B 接管后分别用无权限身份、跨园指定、未验证 P009 与合法身份提交写操作",
+      "improvement": "跨环境角色与名册保持同一鉴权链路，禁止以环境切换绕过 RoleMatrix",
+      "evidence": {
+        "none": {
+          "ok": false,
+          "error": "IDENTITY_DENIED"
+        },
+        "cross": {
+          "ok": false,
+          "error": "PARK_DENIED"
+        },
+        "unverified": {
+          "ok": false,
+          "error": "UNVERIFIED_PARK_DATA"
+        },
+        "legal": {
+          "ok": true,
+          "parkId": "P002"
+        },
+        "standbyEnvId": "env-standby-01"
+      },
+      "durationMs": 0.674
+    },
+    {
+      "id": "DR04",
+      "group": "按园区限流与隔离队列",
+      "name": "B 上 P002 队列饱和与限流不牵连 P003",
+      "status": "PASS",
+      "expectation": "按 (siteKey,parkId) 独立令牌桶与任务队列；P002 达上限后 P003 请求仍成功",
+      "evidenceGuide": "在 B 上把 P002 令牌打满并将队列塞满 200 条，随后提交 P003 检查与导入",
+      "improvement": "参考舱壁隔离模式按园区划分队列与配额，并优先使用平台限流控制而非手写全局计数器",
+      "evidence": {
+        "p2LimitError": "PARK_RATE_LIMITED",
+        "p2QueueError": "PARK_QUEUE_SATURATED",
+        "p3Check": true,
+        "p3ImportUid": "UID-P003-0002",
+        "p3Tokens": 2,
+        "p2Queue": 200
+      },
+      "durationMs": 0.604
+    },
+    {
+      "id": "DR05",
+      "group": "唯一写权与防双写",
+      "name": "旧主 A 恢复后持旧 epoch 的写请求被拒，B 保持唯一写权",
+      "status": "PASS",
+      "expectation": "切换 epoch=2 后，A 恢复不得自动抢写权；携带 epoch=1 的写请求须 STALE_EPOCH_DENIED",
+      "evidenceGuide": "切至 B 后令 A.health=\"healthy\"，用 epoch=1 与 epoch=2 分别向 A 提交写，核对均不落地且 B 仍为 activeSite",
+      "improvement": "用单调 fencing token（epoch）绑定写租约，旧主恢复后须显式回切且完成任务对账",
+      "evidence": {
+        "stale": {
+          "ok": false,
+          "error": "STALE_EPOCH_DENIED"
+        },
+        "noLease": {
+          "ok": false,
+          "error": "NO_WRITE_LEASE"
+        },
+        "activeSite": "B",
+        "epoch": 2,
+        "bCheckId": "D20261230140053",
+        "aCheckCount": 1
+      },
+      "durationMs": 0.682
+    },
+    {
+      "id": "DR06",
+      "group": "幂等去重",
+      "name": "同一 opId 在切换窗口重复提交只落一条，uidSeq 与 crev 不重复推进",
+      "status": "PASS",
+      "expectation": "opId 全局去重缓存返回首次结果；重复提交不新增文档、不推进序列",
+      "evidenceGuide": "在 B 接管后以同一 opId 连续两次导入点位，随后再以该 opId 向 A 重放",
+      "improvement": "所有写接口强制客户端携带 opId/请求去重键，服务端在切换前后共享去重账本",
+      "evidence": {
+        "uid": "UID-P002-0002",
+        "crev": 2,
+        "uidSeq": 2,
+        "pointCount": 1,
+        "dedupHits": 2
+      },
+      "durationMs": 0.609
+    },
+    {
+      "id": "DR07",
+      "group": "待处理任务交接",
+      "name": "切换时旧主未执行任务移交备用并逐条确认，无丢失无重复",
+      "status": "PASS",
+      "expectation": "A 的 pendingTasks 按 parkId 转入 handover，B 逐条 ack，执行计数=任务数、重复=0",
+      "evidenceGuide": "在 A 预置 3 条 P002 与 2 条 P003 待处理任务，触发切 B 后交接执行并核对计数",
+      "improvement": "交接须带 opId 与 parkId，配合 DR06 幂等账本防止旧主延迟任务二次执行",
+      "evidence": {
+        "handoverCount": 5,
+        "executed": 5,
+        "duplicated": 0,
+        "p2Checks": 4,
+        "p3Checks": 3
+      },
+      "durationMs": 0.798
+    },
+    {
+      "id": "DR08",
+      "group": "故障分类与数据灾备边界",
+      "name": "数据库不可用时不以服务切换代替数据灾备，走园区备份恢复或离线待同步",
+      "status": "PASS",
+      "expectation": "A.dbAvailable=false 时切 B 不能把 A 数据当灾备；A 降级只读并把写转离线待同步，恢复后对账",
+      "evidenceGuide": "令 A 数据库不可用，提交写请求核对返回 DB_UNAVAILABLE_DEGRADED 而非静默切换；A 恢复后 flush 对账",
+      "improvement": "服务故障与数据故障分列告警与处置预案；数据可用性依赖各园区备份/恢复与复制，非路由切换",
+      "evidence": {
+        "degraded": "DB_UNAVAILABLE_DEGRADED",
+        "failoverTriggered": false,
+        "reconcile": {
+          "flushed": 1,
+          "rejected": 0,
+          "left": 0
+        },
+        "uidSeq": 2,
+        "note": "服务切换不等于数据灾备"
+      },
+      "durationMs": 0.607
+    },
+    {
+      "id": "DR09",
+      "group": "公共卡版本接口",
+      "name": "A/B 共用同一公共卡版本注册接口，接管后历史卡版本引用不变",
+      "status": "PASS",
+      "expectation": "CARD_REGISTRY 哈希相等；B 上检查历史 cardKey/cardVersion/itemsSnapshot 与切换前一致",
+      "evidenceGuide": "切换前后比对公共卡注册表哈希与历史检查记录的版本与条款快照",
+      "improvement": "公共卡注册接口与版本只增不改规则在双基座统一，禁止 B 侧自行升级卡版本",
+      "evidence": {
+        "cardRegistryHash": "f403777c1d89f57d",
+        "historySnapshots": [
+          "5:7321021db30371f4"
+        ],
+        "subscription": {
+          "fire.402": "5"
+        }
+      },
+      "durationMs": 1.307
+    },
+    {
+      "id": "DR10",
+      "group": "回切与审计",
+      "name": "显式回切 A 时 epoch 再递增，任务对账与回退日志完整",
+      "status": "PASS",
+      "expectation": "A/B 均健康才可回切；回切后 epoch=3，旧 epoch=2 在 A 被拒，日志留痕",
+      "evidenceGuide": "切至 B 写入一条后令 A 恢复健康，执行 failback，核对 epoch、被拒旧请求与日志",
+      "improvement": "回切须人工或受控自动触发，避免在未确认数据对账前反复抖动",
+      "evidence": {
+        "failback": {
+          "ok": true,
+          "activeSite": "A",
+          "epoch": 3
+        },
+        "oldEpochRejected": "STALE_EPOCH_DENIED",
+        "events": [
+          "failover@2",
+          "failback@3"
+        ]
+      },
+      "durationMs": 0.561
+    },
+    {
+      "id": "DR11",
+      "group": "成本运维取舍",
+      "name": "低成本冷/温备与双活方案取舍（不默认昂贵双活）",
+      "status": "ANALYSIS",
+      "expectation": "给出适用条件、恢复时间/成本/一致性取舍；不得写成实测或报价",
+      "evidenceGuide": "依据 Azure Well-Architected Reliability Redundancy 与 Microsoft Learn Bulkhead 可核验要点作架构取舍",
+      "improvement": "先在隔离环境实测温备接管容量与恢复时长，再由负责人按业务容忍度裁定备型",
+      "evidence": {
+        "status": "ANALYSIS",
+        "coldSpare": "备用按全量规模配置但计算资源停止，运行成本低于温备，恢复时间更长（需先启动资源）",
+        "warmSpare": "备用以最小计算与数据规模空载运行，为主备设计中恢复时间最短、运行成本最高者",
+        "activeActive": "多实例同时承载流量、可即时故障转移，但成本、复杂度与跨实例数据一致性要求最高",
+        "recommendedForThisTicket": "先设计温备（B 为低成本共享备用服务）并按园区实测接管容量与 RTO/RPO；不默认双活，待容量实测与成本审批后定档",
+        "sourceNote": "以上取舍依据公开架构文档定性结论，本文未实测 RTO/RPO 数值或云费用"
+      },
+      "durationMs": 0.063
+    },
+    {
+      "id": "DR12",
+      "group": "云端与真机实测",
+      "name": "CloudBase 环境绑定/路由、跨环境授权、资源配额费用、备用接管容量与真机回归",
+      "status": "UNTESTED",
+      "expectation": "在获批隔离测试环境完成实测后方可判通过；离线内存模拟一律不算云端实测",
+      "evidenceGuide": "本轮未创建云环境、未部署、未跨环境授权、未做容量压测与真机切换",
+      "improvement": "阶段 0 获批后形成云端实测清单：envId 绑定与路由、跨环境授权、配额/费用、故障注入、接管容量、真机弱网",
+      "evidence": {
+        "status": "UNTESTED",
+        "items": [
+          "CloudBase 环境绑定与健康路由",
+          "跨环境授权与身份链路",
+          "环境与配额/费用实测",
+          "备用接管容量压测",
+          "真实故障注入与 RTO/RPO 实测",
+          "真机多端与弱网回归"
+        ],
+        "reason": "离线模拟无云资源与生产数据；不得据此宣称云端容灾已验证"
+      },
+      "durationMs": 0.032
+    },
+    {
+      "id": "DR13",
+      "group": "共享基础设施边界",
+      "name": "共享云基础设施或控制面故障时的双基座影响对照",
+      "status": "NOT_ISOLATED",
+      "expectation": "若 A/B 依赖同一云账号控制面或同区域共享基础设施，仍可能同时不可用，不得假称已隔离",
+      "evidenceGuide": "本轮仅作边界对照：双基座设计隔离业务运行资源，不消除共享云控制面故障域",
+      "improvement": "若要求控制面级容灾，须评估跨账号/跨区域独立环境与数据复制，另行审批资源与费用",
+      "evidence": {
+        "status": "NOT_ISOLATED",
+        "reason": "共享云控制面/区域级故障可同时影响 A 与 B；本项明确不计通过",
+        "relationToExisting": "与 F05（共享运行时/数据库进程）、L03（共享请求队列饱和）同属共享层边界"
+      },
+      "durationMs": 0.026
+    }
+  ]
+}

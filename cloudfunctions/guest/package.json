@@ -1,9 +1,0 @@
-{
-  "name": "guest",
-  "version": "1.0.0",
-  "description": "访客增强能力：微信一键授权手机号（code 换号）+ 最近一次点检只读查询。积木式独立云函数，受 guest-config 开关控制。",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

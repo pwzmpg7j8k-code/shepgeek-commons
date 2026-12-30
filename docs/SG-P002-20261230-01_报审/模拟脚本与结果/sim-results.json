@@ -1,0 +1,125 @@
+{
+  "ticket": "SG-P002-20261230-01",
+  "mode": "LOCAL_OFFLINE_SIMULATION_NOT_CLOUD_TEST",
+  "generatedAt": "2026-12-30",
+  "baseline": {
+    "version": "0.4.7.55",
+    "head": "bb2deff",
+    "legacyFireCodes": 277,
+    "categoryCodes": 16,
+    "cdPairs": 23
+  },
+  "summary": {
+    "total": 15,
+    "pass": 15,
+    "fail": 0,
+    "untested": 0
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "group": "V3五列入口",
+      "name": "五列字段合法导入与前三列园区字典校验",
+      "status": "PASS",
+      "evidence": "{\"p2\":[\"UID-P002-0001\"],\"p3\":[\"UID-P003-0001\"]}"
+    },
+    {
+      "id": "T02",
+      "group": "V3五列入口",
+      "name": "园区字典拒绝他园区建筑/区域",
+      "status": "PASS",
+      "evidence": "{\"ok\":false,\"error\":\"VALIDATION_FAIL\",\"errors\":[\"第1行 建筑不在本园区字典\"]}"
+    },
+    {
+      "id": "T03",
+      "group": "V3五列入口",
+      "name": "不新增数量与责任人字段",
+      "status": "PASS",
+      "evidence": "{\"ok\":false,\"error\":\"VALIDATION_FAIL\",\"errors\":[\"FORBIDDEN_FIELD:数量,责任人\"]}"
+    },
+    {
+      "id": "T04",
+      "group": "同码独立与稳定标识",
+      "name": "两园区导入同一显示编号互不冲突且 uid/qrToken 独立",
+      "status": "PASS",
+      "evidence": "{\"p2\":\"UID-P002-0001/QR-85224decd01a\",\"p3\":\"UID-P003-0001/QR-1a5a21fce001\"}"
+    },
+    {
+      "id": "T05",
+      "group": "同码独立与稳定标识",
+      "name": "同园区重复显示编号拒收",
+      "status": "PASS",
+      "evidence": "{\"ok\":false,\"error\":\"DUPLICATE_DISPLAY_CODE\",\"displayCode\":\"01-A-402-01\"}"
+    },
+    {
+      "id": "T06",
+      "group": "同码独立与稳定标识",
+      "name": "内部标识与显示编号解耦（改显示编号二维码不变）",
+      "status": "PASS",
+      "evidence": "{\"uid\":\"UID-P002-0001\",\"qrToken\":\"QR-85224decd01a\",\"before\":\"01-A-402-01\",\"after\":\"01-A-402-99\"}"
+    },
+    {
+      "id": "T07",
+      "group": "本园区操作",
+      "name": "本园区停用/启用/导出正常",
+      "status": "PASS",
+      "evidence": "{\"disabledThenEnabled\":\"UID-P002-0001\",\"exportRows\":1}"
+    },
+    {
+      "id": "T08",
+      "group": "跨园区拒绝",
+      "name": "P002 身份访问 P003 的读/写/删/导出一律拒绝",
+      "status": "PASS",
+      "evidence": "{\"read\":\"PARK_DENIED\",\"write\":\"PARK_DENIED\",\"export\":\"PARK_DENIED\",\"import\":\"PARK_DENIED\"}"
+    },
+    {
+      "id": "T09",
+      "group": "跨园区拒绝",
+      "name": "统筹身份未指定园区时强制 PARK_AMBIGUOUS",
+      "status": "PASS",
+      "evidence": "{\"ambiguous\":\"PARK_AMBIGUOUS\",\"explicit\":\"P002\"}"
+    },
+    {
+      "id": "T10",
+      "group": "无权限拒绝",
+      "name": "parkIds 为空 / 非在册 / 停用工身份一律 fail-closed",
+      "status": "PASS",
+      "evidence": "{\"empty\":\"NO_PARK_BINDING\",\"sync\":\"NO_PARK_BINDING\"}"
+    },
+    {
+      "id": "T11",
+      "group": "切换与离线同步",
+      "name": "离线队列按园区隔离，重连只推本园区记录",
+      "status": "PASS",
+      "evidence": "{\"flushedP2\":1,\"rejectedP2\":1,\"flushedP3\":1,\"p2Ids\":[\"chk_p2\"]}"
+    },
+    {
+      "id": "T12",
+      "group": "切换与离线同步",
+      "name": "本地缓存与同步水位按 parkId 分键，切换不混入另一园区记录",
+      "status": "PASS",
+      "evidence": "{\"activePark\":\"P003\",\"activeCache\":1,\"wmP2\":3,\"wmP3\":1}"
+    },
+    {
+      "id": "T13",
+      "group": "公共卡版本与历史",
+      "name": "v1 检查记录引用卡版本并快照条款；公共卡升 v2 不改历史",
+      "status": "PASS",
+      "evidence": "{\"historyVersion\":\"1\",\"historyText\":\"栓体完好、无锈蚀、无遮挡[V1]\",\"p2Sub\":\"1\",\"p3Sub\":\"2\",\"published\":\"3\"}"
+    },
+    {
+      "id": "T14",
+      "group": "备份与回滚",
+      "name": "仅恢复 P002 时 P003 文档集合与哈希不变",
+      "status": "PASS",
+      "evidence": "{\"p3HashBefore\":\"9d8538c86adc5b79\",\"p3HashAfter\":\"9d8538c86adc5b79\",\"p3Docs\":6}"
+    },
+    {
+      "id": "T15",
+      "group": "旧版兼容与试点保护",
+      "name": "277 既有试点码基线不变，V3.0 五列解析基线复现通过",
+      "status": "PASS",
+      "evidence": "{\"legacy277\":277,\"categoryCodes\":16,\"v3Code\":\"CD-01-A-702-03\",\"baselineHash\":\"49e796073037808e\"}"
+    }
+  ]
+}

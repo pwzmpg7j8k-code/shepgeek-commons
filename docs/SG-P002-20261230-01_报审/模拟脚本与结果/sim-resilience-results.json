@@ -1,0 +1,242 @@
+{
+  "ticket": "SG-P002-20261230-01",
+  "round": "ADDITIONAL_FAILURE_IMPACT_AND_OPS_COST",
+  "mode": "LOCAL_OFFLINE_SIMULATION_NOT_CLOUD_TEST",
+  "generatedAt": "2026-12-30",
+  "baseline": {
+    "version": "0.4.7.55",
+    "head": "bb2deff",
+    "legacyFireCodes": 277,
+    "categoryCodes": 16
+  },
+  "preservedFirstRound": {
+    "file": "sim-results.json",
+    "total": 15,
+    "pass": 15,
+    "fail": 0
+  },
+  "summary": {
+    "total": 18,
+    "pass": 11,
+    "fail": 0,
+    "untested": 4,
+    "notIsolated": 2,
+    "analysis": 1
+  },
+  "groups": {
+    "故障隔离": {
+      "total": 6,
+      "pass": 4,
+      "fail": 0,
+      "untested": 1,
+      "notIsolated": 1,
+      "analysis": 0
+    },
+    "并发负载": {
+      "total": 4,
+      "pass": 2,
+      "fail": 0,
+      "untested": 1,
+      "notIsolated": 1,
+      "analysis": 0
+    },
+    "单园区恢复": {
+      "total": 3,
+      "pass": 2,
+      "fail": 0,
+      "untested": 1,
+      "notIsolated": 0,
+      "analysis": 0
+    },
+    "升级与回退": {
+      "total": 5,
+      "pass": 3,
+      "fail": 0,
+      "untested": 1,
+      "notIsolated": 0,
+      "analysis": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "group": "故障隔离",
+      "name": "单园区异常数据注入，另一园区查询与检查正常",
+      "status": "PASS",
+      "experiment": "向 P002 的 pp_areas 注入 points=null 与 null 元素；以 P003 身份查询点位并执行检查；核对 P003 哈希不变",
+      "evidence": "{\"p2\":\"DATA_CORRUPT\",\"p3Points\":1,\"p3Check\":\"D20261230130025\",\"p3Hash\":\"a74bb406949a8e86\"}",
+      "durationMs": 0.587,
+      "improvement": "读取层对 points 数组做防御性解析；异常文档标记 DATA_CORRUPT 并限定返回本园区，不扩散到全库"
+    },
+    {
+      "id": "F02",
+      "group": "故障隔离",
+      "name": "单园区写入失败，另一园区写入与查询不受影响",
+      "status": "PASS",
+      "experiment": "打开 P002 写入失败开关；P002 执行导入与检查；同一时段 P003 执行导入与检查；核对 P002 数据零变化、P003 成功",
+      "evidence": "{\"p2err\":\"WRITE_FAILED\",\"p2Unchanged\":true,\"p3Written\":1,\"p3Check\":\"D20261230130031\"}",
+      "durationMs": 0.927,
+      "improvement": "写入前置 gate + 整批先校验后落库；写入失败不推进 uidSeq/crev，避免产生空洞与重放错位"
+    },
+    {
+      "id": "F03",
+      "group": "故障隔离",
+      "name": "单园区字典配置损坏，本园 fail-closed 且另一园区正常",
+      "status": "PASS",
+      "experiment": "将 P002 的 buildings 置为 null；P002 尝试五列导入；P003 正常导入与查询",
+      "evidence": "{\"p2\":\"CONFIG_INVALID\",\"p3Written\":1,\"p3Points\":3}",
+      "durationMs": 0.36,
+      "improvement": "园区配置读取加数组类型校验，损坏时返回 CONFIG_INVALID 拒绝导入，绝不写入未校验点位"
+    },
+    {
+      "id": "F04",
+      "group": "故障隔离",
+      "name": "公共卡新版本故障，已锁定旧版本的园区不受影响",
+      "status": "PASS",
+      "experiment": "发布损坏的 fire.402 v4（空条款）；P003 尝试主动升级 v4 被拒并保留 v2；P002 锁定 v1 照常检查",
+      "evidence": "{\"badPublish\":\"CARD_VERSION_INVALID\",\"p3Upgrade\":\"CARD_VERSION_INVALID\",\"p3Kept\":\"2\",\"p2CheckCard\":\"1\"}",
+      "durationMs": 0.344,
+      "improvement": "公共卡发布与启用双端校验条款结构；升级失败不改写订阅，历史记录按 cardKey+version 索引旧版不可变"
+    },
+    {
+      "id": "F05",
+      "group": "故障隔离",
+      "name": "共享基础设施故障对照：逻辑隔离不覆盖全局依赖",
+      "status": "NOT_ISOLATED",
+      "experiment": "打开共享基础设施故障开关（模拟云函数运行时/数据库进程不可用）；P002 与 P003 同时发起健康检查",
+      "evidence": "{\"note\":\"共享基础设施故障未按园区隔离（设计边界，非通过项；不得宣称已隔离）\",\"p2\":\"INFRA_DOWN\",\"p3\":\"INFRA_DOWN\",\"scope\":\"SHARED_INFRASTRUCTURE\",\"__status\":\"NOT_ISOLATED\"}",
+      "durationMs": 0.904,
+      "improvement": "明确划分逻辑隔离边界：业务文档按 parkId 隔离，但共享运行时/存储/网络故障两园区同时受影响，须靠 SLA 与跨区容灾而非逻辑分库解决"
+    },
+    {
+      "id": "F06",
+      "group": "故障隔离",
+      "name": "云端故障注入与真机弱网故障恢复",
+      "status": "UNTESTED",
+      "experiment": "本轮未连接云端隔离环境、未做真机弱网/断网故障注入",
+      "evidence": "{\"reason\":\"离线模拟不含云端故障注入与真机验证\",\"__status\":\"UNTESTED\"}",
+      "durationMs": 0.07,
+      "improvement": "取得隔离测试环境审批后补做云函数异常、数据库限流与真机故障注入用例"
+    },
+    {
+      "id": "L01",
+      "group": "并发负载",
+      "name": "P002 集中导入期间 P003 查询与检查响应",
+      "status": "PASS",
+      "experiment": "P002 单批导入 200 行 V3 五列合成数据；完成后立即执行 P003 查询与检查各 20 次；记录 P003 耗时与失败率",
+      "evidence": "{\"bulkRows\":200,\"bulkMs\":7.643,\"p3Requests\":20,\"p3Ok\":20,\"p3Fail\":0,\"p3AvgMs\":0.023,\"p3MaxMs\":0.113,\"note\":\"单线程 Node 内存模拟，仅验证园区级资源不互扰\"}",
+      "durationMs": 8.561,
+      "improvement": "导入采用整批校验 + 分批写入，按 (parkId, displayCode) 建立唯一索引；写入事务不持有跨园区锁"
+    },
+    {
+      "id": "L02",
+      "group": "并发负载",
+      "name": "混合请求 + 按园区限流：P002 超配额不牵连 P003",
+      "status": "PASS",
+      "experiment": "重置令牌桶（每园区 100 令牌）；P002 发 160 次请求、P003 发 60 次请求交错执行；统计各园区成功率、限流次数与耗时",
+      "evidence": "{\"p2\":{\"ok\":100,\"limited\":60,\"avgMs\":0.001},\"p3\":{\"ok\":60,\"limited\":0,\"avgMs\":0.001},\"limiterScope\":\"per-park token bucket\"}",
+      "durationMs": 0.902,
+      "improvement": "限流键按 parkId 维度独立计数；超限仅返回本园区 RATE_LIMITED，禁止全局计数器把高负载园区惩罚扩散到低负载园区"
+    },
+    {
+      "id": "L03",
+      "group": "并发负载",
+      "name": "共享请求队列饱和对照：全局容量仍会牵连两园区",
+      "status": "NOT_ISOLATED",
+      "experiment": "打开共享队列饱和开关（模拟云函数并发实例/数据库连接池打满）；P002 与 P003 同时请求",
+      "evidence": "{\"note\":\"共享队列/连接池饱和时两园区同时受影响（设计边界，非通过项；不得宣称已隔离）\",\"p2\":\"SHARED_QUEUE_TIMEOUT\",\"p3\":\"SHARED_QUEUE_TIMEOUT\",\"scope\":\"SHARED_INFRASTRUCTURE\",\"__status\":\"NOT_ISOLATED\"}",
+      "durationMs": 0.115,
+      "improvement": "共享容量属于基础设施层风险，需按园区配额 + 独立实例池/连接池隔离；逻辑文档隔离不能替代容量隔离"
+    },
+    {
+      "id": "L04",
+      "group": "并发负载",
+      "name": "云端并发事务、索引性能与真实容量压测",
+      "status": "UNTESTED",
+      "experiment": "本轮未连接云端隔离环境，未执行多实例并发写、数据库索引性能与容量上限压测",
+      "evidence": "{\"reason\":\"离线内存模拟不能代替云端容量验证\",\"__status\":\"UNTESTED\"}",
+      "durationMs": 0.046,
+      "improvement": "隔离环境获批后按目标峰值做云端压测，输出 P95/P99、锁冲突与限流阈值"
+    },
+    {
+      "id": "B01",
+      "group": "单园区恢复",
+      "name": "破坏 P002 后仅恢复目标园区，二维码映射/检查历史/卡版本引用/水位全核对",
+      "status": "PASS",
+      "experiment": "备份 P002（含业务集合、字典、卡订阅、基座版本、uidSeq 与 crev 水位）→ 删除并破坏 P002 文档与配置 → 仅恢复 P002 → 逐项比对",
+      "evidence": "{\"p2Hash\":\"2b9da49b517b1c13\",\"qrCount\":201,\"checkHistory\":2,\"cardVersion\":\"1\",\"watermarks\":{\"CREV:P002:checks\":2,\"UID_SEQ:P002\":201},\"p3Hash\":\"d760b16f86eb3e8e\",\"p4Hash\":\"e5076341a62337b7\",\"p001LegacyHash\":\"49e796073037808e\"}",
+      "durationMs": 6.377,
+      "improvement": "备份包必须带园区配置与 crev/uidSeq 水位；恢复接口强制 parkId 参数并做二次归属校验，禁止整库回档"
+    },
+    {
+      "id": "B02",
+      "group": "单园区恢复",
+      "name": "备份产物不含他园区文档，恢复后不产生交叉污染",
+      "status": "PASS",
+      "experiment": "检查 P002 备份包每个集合仅含 parkId=P002 的文档；恢复后核对 P003/P004 文档数与哈希",
+      "evidence": "{\"backupDocs\":12,\"foreignDocs\":0,\"p3Hash\":\"d760b16f86eb3e8e\",\"p2Hash\":\"2b9da49b517b1c13\"}",
+      "durationMs": 4.411,
+      "improvement": "备份导出在服务端按 parkId 过滤后生成，禁止客户端上传或下载全库快照"
+    },
+    {
+      "id": "B03",
+      "group": "单园区恢复",
+      "name": "云端快照回档与真机恢复演练",
+      "status": "UNTESTED",
+      "experiment": "本轮未使用云开发备份/回档能力，未在隔离测试环境做真机恢复演练",
+      "evidence": "{\"reason\":\"离线内存模拟不含云端快照与真机恢复\",\"__status\":\"UNTESTED\"}",
+      "durationMs": 0.082,
+      "improvement": "取得隔离环境审批后实测按 parkId 过滤回档、索引重建与客户端缓存水位重置"
+    },
+    {
+      "id": "U01",
+      "group": "升级与回退",
+      "name": "新园区开通仅配置、无需全局代码发布",
+      "status": "PASS",
+      "experiment": "新增 P004 合成字典与订阅（不触发全局发布，GLOBAL_RELEASES 不增加）；P004 按 V3 五列导入并查询；核对 P002/P003 哈希不变",
+      "evidence": "{\"globalReleasesDelta\":0,\"p4Written\":1,\"p2Hash\":\"2b9da49b517b1c13\",\"p3Hash\":\"d760b16f86eb3e8e\"}",
+      "durationMs": 1.808,
+      "improvement": "固化「新园区=配置记录」流程：parks/字典/RoleMatrix/ParkModuleConfig/卡订阅，禁止为新园区改公共代码"
+    },
+    {
+      "id": "U02",
+      "group": "升级与回退",
+      "name": "新检查卡仅主动启用园区受影响",
+      "status": "PASS",
+      "experiment": "发布合法的 fire.402 v5；仅 P003 主动升级 v5；P002 保持 v1；核对 P002 哈希与卡内容不变、P003 旧检查快照仍为 v2",
+      "evidence": "{\"published\":\"5\",\"p2Version\":\"1\",\"p3Version\":\"5\",\"p3HistoryVersion\":\"2\",\"p2Hash\":\"2b9da49b517b1c13\"}",
+      "durationMs": 1.558,
+      "improvement": "公共卡只追加不覆盖；园区订阅显式升级；历史记录固化 itemsSnapshot 并保留 cardVersion"
+    },
+    {
+      "id": "U03",
+      "group": "升级与回退",
+      "name": "公共基座先隔离验证、再按组灰度，失败退回旧版且历史完整",
+      "status": "PASS",
+      "experiment": "B2 先在隔离验证组 P004 验证（故意用 B2_BROKEN 触发失败）→ 按组灰度 P003 成功 → 模拟灰度期故障 → P003 回退 B1；核对历史检查记录全部可解析",
+      "evidence": "{\"isolatedVerify\":[{\"parkId\":\"P004\",\"from\":\"B1\",\"to\":\"B1\",\"buildOk\":false}],\"gray\":[{\"parkId\":\"P003\",\"from\":\"B1\",\"to\":\"B2\",\"buildOk\":true}],\"rollback\":[{\"parkId\":\"P003\",\"from\":\"B2\",\"to\":\"B1\"}],\"globalReleases\":3,\"historyIntact\":true}",
+      "durationMs": 0.61,
+      "improvement": "基座版本绑定 parkId 而非全局开关；灰度按组推进，回退只切绑定不回档业务数据，历史引用保持有效"
+    },
+    {
+      "id": "U04",
+      "group": "升级与回退",
+      "name": "分组独立业务环境 vs 独立部署的成本/运维取舍（分析判断）",
+      "status": "ANALYSIS",
+      "experiment": "基于当前合成模型与本机基线，按环境数、部署次数、回滚粒度、配置与跨园汇总成本做定性+模拟计数对比",
+      "evidence": "{\"type\":\"分析判断（非报价、非云端实测）\",\"sharedLogic\":{\"envCount\":1,\"deploymentsPerBaseRelease\":1,\"rollbackGranularity\":\"按 parkId / 灰度组\",\"onboarding\":\"仅配置\",\"crossParkReporting\":\"同库按 parkId 汇总，低成本\"},\"groupedBusinessEnv\":{\"envCount\":\"按组 2-3 套\",\"deploymentsPerBaseRelease\":\"按组重复发布\",\"rollbackGranularity\":\"环境级 + 组内 parkId\",\"onboarding\":\"组内配置\",\"crossParkReporting\":\"跨环境汇总需额外管道，中等成本\"},\"independentDeployPerPark\":{\"envCount\":\"随园区线性增长\",\"deploymentsPerBaseRelease\":\"每园区一次\",\"rollbackGranularity\":\"园区环境级（粗）\",\"onboarding\":\"建环境+部署+配置\",\"crossParkReporting\":\"跨环境汇总成本最高，且公共卡易版本漂移\"},\"recommendation\":\"阶段1-4 采用共享隔离环境+逻辑分库；生产最终形态待 DoT 审核与负责人另行裁决\",\"__status\":\"ANALYSIS\"}",
+      "durationMs": 0.108,
+      "improvement": "优先单基座按组灰度；当合规或客户明确要求物理隔离时，再按分组独立业务环境升级，保留公共卡版本注册表单点发布"
+    },
+    {
+      "id": "U05",
+      "group": "升级与回退",
+      "name": "云端灰度发布、多端新旧版本兼容实测",
+      "status": "UNTESTED",
+      "experiment": "本轮未做云端灰度流水线、微信客户端多版本兼容与真机回退验证",
+      "evidence": "{\"reason\":\"离线模拟不含云端灰度与真机多版本兼容\",\"__status\":\"UNTESTED\"}",
+      "durationMs": 0.032,
+      "improvement": "隔离环境获批后补做客户端旧版读新卡、灰度回退及真机升级兼容性用例"
+    }
+  ]
+}

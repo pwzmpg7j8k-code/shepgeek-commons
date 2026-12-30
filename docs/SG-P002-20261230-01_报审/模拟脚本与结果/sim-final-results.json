@@ -1,0 +1,88 @@
+{
+  "ticket": "SG-P002-20261230-01",
+  "round": "FINAL_CONFIG_DEPLOY_MIGRATION_CARD_ROLLBACK",
+  "mode": "LOCAL_OFFLINE_SIMULATION_NOT_CLOUD_TEST",
+  "generatedAt": "2026-12-30",
+  "preservedRounds": {
+    "sim-results.json": "15/15 PASS",
+    "sim-resilience-results.json": "11 PASS / 0 FAIL / 4 UNTESTED / 2 NOT_ISOLATED / 1 ANALYSIS"
+  },
+  "summary": {
+    "total": 7,
+    "pass": 6,
+    "fail": 0,
+    "untested": 1
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "group": "配置驱动开通",
+      "name": "配置清单开通多园区且重复执行幂等，零全局源码发布",
+      "status": "PASS",
+      "experiment": "以配置清单开通 P005/P006 后五列导入各 1 行，再重复执行同一清单；核对配置不重复、文档不重复、BASE_RELEASES=0",
+      "evidence": "{\"p5\":[\"UID-P005-0001\"],\"p6\":[\"UID-P006-0001\"],\"repeatIdempotent\":[true,true],\"globalReleases\":0}",
+      "durationMs": 1.636,
+      "improvement": "开通入口以 parkId 为幂等键；园区差异全部落配置表，禁止按客户复制或修改业务源码"
+    },
+    {
+      "id": "C02",
+      "group": "配置驱动开通",
+      "name": "非法配置 fail-closed，不产生半成品园区",
+      "status": "PASS",
+      "experiment": "依次提交空字典、不存在卡版本、空成员三类非法配置；核对未新增 LAYOUTS 与业务文档",
+      "evidence": "{\"errors\":[\"INVALID_LAYOUT\",\"INVALID_CARD_VERSION\",\"NO_MEMBERS\"],\"layoutsUnchanged\":true}",
+      "durationMs": 0.106,
+      "improvement": "开通前做字典/卡版本/成员完整校验并原子提交；失败配置留审计记录，禁止落半成品"
+    },
+    {
+      "id": "M01",
+      "group": "专属环境迁移",
+      "name": "按标准交换包迁至独立业务环境，哈希/二维码/卡版本引用/水位全等",
+      "status": "PASS",
+      "experiment": "在 P005 执行检查并导出交换包 → 导入独立业务环境模拟器 → 逐项比对记录数、源/目标哈希、卡版本注册与订阅、uid/qrToken 与水位；核对原环境 P006 不变",
+      "evidence": "{\"sourceHash\":\"1725cf9bddd1d8d9\",\"targetHash\":\"1725cf9bddd1d8d9\",\"qr\":[\"UID-P005-0001:QR-3d2cb527b68759b4\"],\"checks\":1,\"cardVersion\":\"1\",\"watermarks\":[\"UID_SEQ:P005=1\"],\"p6Hash\":\"3291ef5a43dfe765\"}",
+      "durationMs": 1.773,
+      "improvement": "专属迁移只用标准交换包，保留统一公共卡版本注册接口；迁移前后做逐集合哈希对账并留审计"
+    },
+    {
+      "id": "M02",
+      "group": "专属环境迁移",
+      "name": "拒绝以同实例分表/文件夹冒充独立运行资源",
+      "status": "PASS",
+      "experiment": "以 resourceScope=\"same-instance-folder\" 发起专属迁移；核对被拒绝且目标环境无写入",
+      "evidence": "{\"error\":\"DEDICATED_RESOURCE_REQUIRED\",\"note\":\"同实例分表或文件夹不能冒充独立运行资源\",\"dedicatedEnvCount\":1}",
+      "durationMs": 0.288,
+      "improvement": "专属服务校验必须落到独立数据库/独立业务环境资源标识，禁止仅靠表前缀或目录区分"
+    },
+    {
+      "id": "P01",
+      "group": "公共卡发布升级回退",
+      "name": "发布 v6 → 主动启用园区升级 → 回退 v5，历史快照与未启用园区不变",
+      "status": "PASS",
+      "experiment": "发布合法 fire.402 v6；P006 升级 v6 并执行检查；再回退 P006 到 v5；比对 v2/v5/v6 历史快照与 P005 的 v1 订阅",
+      "evidence": "{\"published\":\"6\",\"upgraded\":{\"ok\":true,\"parkId\":\"P006\",\"from\":\"5\",\"to\":\"6\"},\"rolledBack\":{\"ok\":true,\"parkId\":\"P006\",\"from\":\"6\",\"to\":\"5\"},\"historyVersions\":[\"5\",\"6\"],\"p5Hash\":\"1725cf9bddd1d8d9\"}",
+      "durationMs": 1.562,
+      "improvement": "公共卡按 cardKey+version 只追加；园区订阅可回退；历史记录固化当时版本与条款快照，不随订阅回退改写"
+    },
+    {
+      "id": "D01",
+      "group": "故障处置策略",
+      "name": "单园区写入故障自动降级只读并告警，另一园区继续；恢复后水位对账",
+      "status": "PASS",
+      "experiment": "模拟 P005 写入失败触发只读降级与告警日志，同期 P006 导入成功；解除故障后 P005 恢复写入并核对水位连续",
+      "evidence": "{\"p5Fault\":\"PARK_WRITE_FAILED\",\"p6Written\":1,\"p5Recovered\":1,\"uidSeq\":2,\"alertLogged\":true}",
+      "durationMs": 0.545,
+      "improvement": "故障处置按园区维度熔断降级，不全局停机；恢复后以 crev/uidSeq 对账防重放（策略级模拟，不消除共享层风险）"
+    },
+    {
+      "id": "N01",
+      "group": "实测成本与剩余风险",
+      "name": "云端实例/存储/流量/备份费用与真机回归实测",
+      "status": "UNTESTED",
+      "experiment": "本轮未创建云环境、未部署、未产生费用，未做真机与云端容量实测",
+      "evidence": "{\"reason\":\"离线模拟无云资源与费用实测；成本数字未测，不估算报价\",\"__status\":\"UNTESTED\"}",
+      "durationMs": 0.051,
+      "improvement": "隔离测试环境获批后按园区规模实测资源消耗与运维工时；商业报价不在公开区披露"
+    }
+  ]
+}

@@ -1,9 +1,0 @@
-{
-  "name": "register",
-  "version": "1.0.0",
-  "description": "身份登记云函数：名单校验＋openid/姓名/手机号写入 OpenidRegistry",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

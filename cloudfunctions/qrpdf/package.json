@@ -1,9 +1,0 @@
-{
-  "name": "qrpdf",
-  "version": "1.0.0",
-  "description": "云端出码出表：批量二维码标牌 PDF / 点位清单 CSV，零第三方依赖",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

@@ -1,9 +1,0 @@
-/* 沿用全局样式 */
-/* 返回行 + 相机扫码按钮（与检查页「拍照＋」同款胶囊） */
-.backrow { display: flex; align-items: center; gap: 14rpx; margin-bottom: 16rpx; }
-.backrow .backlink { flex: 1; margin: 0; display: flex; align-items: center; }
-.scanadd {
-  flex: 0 0 auto; background: #0a7a3d; color: #fff; font-size: 24rpx;
-  padding: 16rpx 20rpx; border-radius: 12rpx; font-weight: 600; white-space: nowrap;
-  box-shadow: 0 4rpx 10rpx rgba(10, 122, 61, .25);
-}
